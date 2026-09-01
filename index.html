@@ -3,221 +3,222 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>登机 · 搭乗 · BOARDING — Vocabulario</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Serif+JP:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Vocabulario · 中文 · English · 日本語</title>
 <style>
   :root{
-    --paper: #F1EEE3;
-    --paper-2: #E8E3D4;
-    --ink: #1B1B18;
-    --ink-soft: #4A473E;
-    --seal: #B23A2E;
-    --seal-dark: #8C2C22;
-    --jade: #2F6B5E;
-    --jade-dark: #234F45;
-    --brass: #A9832E;
-    --line: rgba(27,27,24,0.14);
-    --card-bg: #FBF9F2;
-    --shadow: 0 10px 30px rgba(27,27,24,0.12);
-    --radius: 4px;
+    --bg: #0B0C10;
+    --card: #1B1E24;
+    --card-2: #23262E;
+    --border: rgba(255,255,255,0.08);
+    --text: #F2F3F5;
+    --text-soft: #9BA1AC;
+    --text-faint: #666B75;
+    --accent: #3D8BFF;
+    --accent-soft: rgba(61,139,255,0.16);
+    --accent-dark: #2C6FE0;
+    --danger: #FF6B6B;
+    --danger-soft: rgba(255,107,107,0.14);
+    --warning: #F5A623;
+    --warning-soft: rgba(245,166,35,0.14);
+    --success: #34D399;
+    --success-soft: rgba(52,211,153,0.14);
+    --radius: 18px;
+    --radius-sm: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
-    background:
-      radial-gradient(circle at 10% 0%, rgba(178,58,46,0.05), transparent 40%),
-      radial-gradient(circle at 90% 100%, rgba(47,107,94,0.06), transparent 40%),
-      var(--paper);
-    color:var(--ink);
-    font-family:'IBM Plex Sans', sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font);
     min-height:100vh;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:720px; margin:0 auto; padding:28px 20px 80px;}
+  .wrap{max-width:720px; margin:0 auto; padding:24px 18px 90px;}
 
-  header.top{
-    display:flex; justify-content:space-between; align-items:flex-end;
-    border-bottom:2px solid var(--ink); padding-bottom:14px; margin-bottom:16px;
+  header.top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;}
+  .brand-title{font-size:30px; font-weight:800; letter-spacing:-0.3px;}
+  .brand-sub{font-size:13px; color:var(--text-soft); margin-top:4px;}
+  .level-chip{
+    font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    color:var(--accent); background:var(--accent-soft); padding:4px 10px; border-radius:100px;
   }
-  .brand{display:flex; flex-direction:column; gap:2px;}
-  .brand .cjk{font-family:'Noto Serif SC', serif; font-size:26px; font-weight:700; letter-spacing:1px;}
-  .brand .cjk.font-ja{font-family:'Noto Serif JP', serif;}
-  .brand .cjk.font-en{font-family:'IBM Plex Sans', sans-serif; letter-spacing:2px;}
-  .brand .sub{font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--ink-soft);}
-  .flight-no{font-family:'IBM Plex Mono', monospace; font-size:12px; text-align:right; color:var(--ink-soft); letter-spacing:1px;}
-  .flight-no strong{color:var(--seal); font-size:14px;}
+  .progress-num{font-size:13px; color:var(--text-soft); text-align:right; margin-top:8px; font-weight:600;}
 
-  .lang-switch{display:flex; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin-bottom:16px;}
-  .lang-switch button{
-    flex:1; padding:10px 6px; background:var(--card-bg); border:none; cursor:pointer;
-    font-family:'IBM Plex Sans', sans-serif; font-size:13px; font-weight:600; color:var(--ink-soft);
-    display:flex; flex-direction:column; align-items:center; gap:2px; transition:background .15s ease, color .15s ease;
+  .segmented{display:flex; gap:4px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:4px; margin-bottom:16px;}
+  .segmented button{
+    flex:1; border:none; background:transparent; color:var(--text-soft);
+    padding:10px 6px; border-radius:10px; font-family:var(--font); font-weight:700; font-size:14px;
+    cursor:pointer; transition:background .15s ease, color .15s ease;
+    display:flex; flex-direction:column; align-items:center; gap:1px;
   }
-  .lang-switch button .lbl-native{font-size:15px;}
-  .lang-switch button .lbl-native.font-zh{font-family:'Noto Serif SC', serif;}
-  .lang-switch button .lbl-native.font-ja{font-family:'Noto Serif JP', serif;}
-  .lang-switch button .lbl-sub{font-family:'IBM Plex Mono', monospace; font-size:9px; letter-spacing:1px; text-transform:uppercase;}
-  .lang-switch button.active{background:var(--ink); color:var(--paper);}
-  .lang-switch button:not(.active):hover{background:rgba(27,27,24,0.06);}
+  .segmented button .seg-sub{font-size:10px; font-weight:600; letter-spacing:.5px; text-transform:uppercase; opacity:.7;}
+  .segmented button.active{background:var(--accent); color:#fff;}
+  .segmented button.active .seg-sub{opacity:.85;}
+  .segmented button:not(.active):hover{background:var(--card-2);}
 
-  nav.tabs{display:flex; gap:0; margin-bottom:24px; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:var(--paper-2);}
-  nav.tabs button{
-    flex:1; padding:11px 6px; background:transparent; border:none;
-    font-family:'IBM Plex Sans', sans-serif; font-size:13px; font-weight:600; letter-spacing:0.3px;
-    color:var(--ink-soft); cursor:pointer; border-right:1px solid var(--line); transition:background .15s ease, color .15s ease;
-  }
-  nav.tabs button:last-child{border-right:none;}
-  nav.tabs button.active{background:var(--ink); color:var(--paper);}
-  nav.tabs button:not(.active):hover{background:rgba(27,27,24,0.06);}
+  .segmented.tabs{padding:3px; margin-bottom:22px;}
+  .segmented.tabs button{padding:9px 6px; font-size:13px;}
 
   .view{display:none;}
   .view.active{display:block;}
 
-  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin-bottom:22px;}
-  .stat{background:var(--card-bg); padding:12px 8px; text-align:center;}
-  .stat .n{font-family:'IBM Plex Mono', monospace; font-size:22px; font-weight:600; line-height:1;}
-  .stat .l{font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft); margin-top:6px; display:block;}
-  .stat.due .n{color:var(--seal);}
-  .stat.mastered .n{color:var(--jade);}
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px;}
+  .stat{background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 6px; text-align:center;}
+  .stat .n{font-size:22px; font-weight:800; line-height:1;}
+  .stat .l{font-size:9.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--text-faint); margin-top:6px; display:block; font-weight:600;}
+  .stat.due .n{color:var(--accent);}
+  .stat.mastered .n{color:var(--success);}
 
-  .ticket-outer{position:relative; margin-bottom:20px;}
-  .ticket{
-    background:var(--card-bg); border:1.5px solid var(--ink); border-radius:var(--radius);
-    box-shadow:var(--shadow); min-height:340px; position:relative; padding:26px 26px 20px; cursor:pointer;
+  .card-outer{position:relative; margin-bottom:18px;}
+  .flash-card{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    min-height:320px; position:relative; padding:22px 22px 18px; cursor:pointer;
   }
-  .ticket-head{
-    display:flex; justify-content:space-between; font-family:'IBM Plex Mono', monospace; font-size:10.5px;
-    letter-spacing:1.5px; text-transform:uppercase; color:var(--ink-soft); padding-bottom:14px; border-bottom:1px dashed var(--line);
-  }
-  .ticket-head span strong{color:var(--ink);}
+  .card-top-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+  .card-top-row .idx-label{font-size:12px; color:var(--text-faint); font-weight:600;}
+  .status-pill{font-size:10.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; padding:4px 10px; border-radius:100px;}
+  .status-pill.new{background:var(--accent-soft); color:var(--accent);}
+  .status-pill.review{background:var(--card-2); color:var(--text-soft);}
 
-  .card-face{min-height:250px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:12px; padding:18px 8px;}
+  .card-face{min-height:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:12px; padding:10px 4px;}
   .word-row-main{display:flex; align-items:center; gap:10px;}
-  .hanzi{font-family:'Noto Serif SC', serif; font-weight:700; font-size:56px; line-height:1.15; letter-spacing:1px;}
-  .hanzi.font-ja{font-family:'Noto Serif JP', serif;}
-  .hanzi.font-en{font-family:'IBM Plex Sans', sans-serif; font-size:42px; letter-spacing:0;}
+  .hanzi{font-weight:800; font-size:52px; line-height:1.15; letter-spacing:.5px;}
+  .hanzi.font-en{font-size:38px;}
 
-  .reading-front{
-    font-family:'IBM Plex Sans', sans-serif; font-size:15px; font-weight:600; color:var(--ink-soft);
-    letter-spacing:.3px; margin-top:-4px;
-  }
+  .reading-front{font-size:16px; font-weight:600; color:var(--text-soft); margin-top:-4px;}
 
   .category-tag{
-    font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase;
-    color:var(--brass); border:1px solid var(--brass); padding:3px 10px; border-radius:100px;
+    font-size:10.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    color:var(--accent); background:var(--accent-soft); padding:4px 12px; border-radius:100px;
   }
-  .flip-hint{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  .flip-hint{font-size:12.5px; color:var(--text-faint); margin-top:2px;}
   .back-content{display:none;}
   .back-content.show{display:flex;}
-  .reading-label{font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:2px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:-6px;}
-  .pinyin{font-family:'IBM Plex Sans', sans-serif; font-weight:600; font-size:22px; color:var(--ink-soft);}
-  .meaning{font-size:26px; font-weight:700;}
-  .usage{font-size:14px; color:var(--ink-soft); max-width:440px; line-height:1.5; font-style:italic;}
-  .mnemonic{
-    font-size:13px; color:var(--ink-soft); max-width:460px; line-height:1.55;
-    background:var(--paper-2); border-radius:var(--radius); padding:10px 14px; text-align:left;
-  }
-  .mnemonic-label{display:block; font-family:'IBM Plex Mono', monospace; font-size:9px; letter-spacing:1.5px; color:var(--brass); margin-bottom:4px; text-align:center;}
+  .reading-label{font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-faint); margin-bottom:-6px;}
+  .pinyin{font-size:20px; font-weight:600; color:var(--text-soft);}
+  .meaning{font-size:25px; font-weight:800;}
+  .usage{font-size:14px; color:var(--text-soft); max-width:440px; line-height:1.5;}
+  .mnemonic{font-size:13px; color:var(--text-soft); max-width:460px; line-height:1.55; background:var(--card-2); border-radius:var(--radius-sm); padding:12px 14px; text-align:left;}
+  .mnemonic-label{display:block; font-size:9.5px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); margin-bottom:5px; text-align:center;}
 
   .speak-btn{
-    width:34px; height:34px; border-radius:100px; border:1.5px solid var(--ink); background:var(--card-bg);
+    width:36px; height:36px; border-radius:100px; border:none; background:var(--card-2);
     display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
     transition:background .15s ease, transform .1s ease;
   }
-  .speak-btn:hover{background:var(--ink);}
-  .speak-btn:hover svg{stroke:var(--paper);}
+  .speak-btn:hover{background:var(--accent);}
   .speak-btn:active{transform:scale(0.92);}
-  .speak-btn svg{stroke:var(--ink); transition:stroke .15s ease;}
-  .speak-btn.small{width:28px; height:28px;}
+  .speak-btn svg{stroke:var(--text-soft); transition:stroke .15s ease;}
+  .speak-btn:hover svg{stroke:#fff;}
+  .speak-btn.small{width:30px; height:30px;}
 
-  .stamp{position:absolute; top:14px; right:18px; width:64px; height:64px; opacity:0; transform:scale(2.4) rotate(-18deg);}
-  .stamp.fire{animation:stampDown .5s cubic-bezier(.2,1.5,.4,1) forwards;}
-  @keyframes stampDown{
-    0%{opacity:0; transform:scale(2.4) rotate(-18deg);}
-    55%{opacity:.9; transform:scale(0.92) rotate(-10deg);}
-    75%{opacity:.9; transform:scale(1.08) rotate(-12deg);}
-    100%{opacity:.88; transform:scale(1) rotate(-10deg);}
+  .burst{
+    position:absolute; top:16px; right:16px; width:52px; height:52px; opacity:0; transform:scale(0.4);
+    pointer-events:none;
   }
-  .stamp circle, .stamp text{stroke:var(--seal);}
-  .stamp text{fill:var(--seal); font-family:'Noto Serif SC',serif;}
+  .burst.fire{animation:burstPop .55s cubic-bezier(.2,1.4,.4,1) forwards;}
+  @keyframes burstPop{
+    0%{opacity:0; transform:scale(0.3);}
+    45%{opacity:1; transform:scale(1.15);}
+    70%{opacity:1; transform:scale(0.95);}
+    100%{opacity:1; transform:scale(1);}
+  }
+  .burst circle{fill:var(--success);}
+  .burst path{stroke:#0B0C10; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round;}
 
   .grades{display:none; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:16px;}
   .grades.show{display:grid;}
   .grades button{
-    padding:12px 4px; border-radius:var(--radius); border:1px solid var(--ink); background:var(--card-bg);
-    font-family:'IBM Plex Sans', sans-serif; font-weight:600; font-size:13px; cursor:pointer;
-    transition:transform .1s ease, background .15s ease;
+    padding:13px 4px; border-radius:var(--radius-sm); border:none;
+    font-family:var(--font); font-weight:700; font-size:13px; cursor:pointer;
+    transition:transform .1s ease, filter .15s ease;
   }
   .grades button:active{transform:scale(0.96);}
-  .grades button.again{border-color:var(--seal); color:var(--seal);}
-  .grades button.again:hover{background:var(--seal); color:#fff;}
-  .grades button.hard{border-color:var(--brass); color:var(--brass);}
-  .grades button.hard:hover{background:var(--brass); color:#fff;}
-  .grades button.good{border-color:var(--jade); color:var(--jade);}
-  .grades button.good:hover{background:var(--jade); color:#fff;}
-  .grades button.easy{background:var(--jade); border-color:var(--jade); color:#fff;}
-  .grades button.easy:hover{background:var(--jade-dark);}
-  .grades .k{display:block; font-family:'IBM Plex Mono', monospace; font-size:9.5px; opacity:.75; margin-top:2px;}
+  .grades button.again{background:var(--danger-soft); color:var(--danger);}
+  .grades button.hard{background:var(--warning-soft); color:var(--warning);}
+  .grades button.good{background:var(--accent-soft); color:var(--accent);}
+  .grades button.easy{background:var(--accent); color:#fff;}
+  .grades button:hover{filter:brightness(1.15);}
+  .grades .k{display:block; font-size:9.5px; opacity:.75; margin-top:2px; font-weight:600;}
 
-  .empty-state{text-align:center; padding:60px 20px;}
-  .empty-state .cjk-big{font-family:'Noto Serif SC', serif; font-size:40px; margin-bottom:10px; color:var(--jade);}
-  .empty-state p{color:var(--ink-soft); font-size:14px; line-height:1.6;}
+  .empty-state{text-align:center; padding:56px 20px;}
+  .empty-state .emoji-big{font-size:38px; margin-bottom:10px;}
+  .empty-state p{color:var(--text-soft); font-size:14px; line-height:1.6;}
 
   .word-row{
-    display:grid; grid-template-columns:34px 1fr auto auto auto; align-items:center; gap:10px;
-    padding:12px 10px; border-bottom:1px solid var(--line); font-size:14px;
+    display:grid; grid-template-columns:30px 1fr auto auto auto; align-items:center; gap:10px;
+    padding:13px 8px; border-bottom:1px solid var(--border); font-size:14px;
   }
-  .word-row .idx{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft);}
-  .word-row .hz{font-family:'Noto Serif SC', serif; font-size:19px; font-weight:600;}
-  .word-row .hz.font-ja{font-family:'Noto Serif JP', serif;}
-  .word-row .hz.font-en{font-family:'IBM Plex Sans', sans-serif;}
-  .word-row .py-es{color:var(--ink-soft); font-size:12px; margin-top:2px;}
-  .badge{font-family:'IBM Plex Mono', monospace; font-size:10px; padding:3px 8px; border-radius:100px; letter-spacing:.5px; white-space:nowrap;}
-  .badge.new{background:var(--paper-2); color:var(--ink-soft);}
-  .badge.learning{background:rgba(169,131,46,0.18); color:var(--brass);}
-  .badge.review{background:rgba(47,107,94,0.14); color:var(--jade);}
-  .badge.mastered{background:var(--jade); color:#fff;}
-  .due-txt{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); text-align:right; min-width:50px;}
+  .word-row:last-child{border-bottom:none;}
+  .word-row .idx{font-size:11px; color:var(--text-faint); font-weight:600;}
+  .word-row .hz{font-size:18px; font-weight:700;}
+  .word-row .py-es{color:var(--text-soft); font-size:12px; margin-top:2px;}
+  .badge{font-size:10px; font-weight:700; padding:4px 9px; border-radius:100px; letter-spacing:.3px; white-space:nowrap;}
+  .badge.new{background:var(--card-2); color:var(--text-soft);}
+  .badge.learning{background:var(--warning-soft); color:var(--warning);}
+  .badge.review{background:var(--accent-soft); color:var(--accent);}
+  .badge.mastered{background:var(--success-soft); color:var(--success);}
+  .due-txt{font-size:11px; color:var(--text-faint); text-align:right; min-width:44px; font-weight:600;}
 
-  .panel{background:var(--card-bg); border:1px solid var(--line); border-radius:var(--radius); padding:20px; margin-bottom:16px;}
-  .panel h3{margin:0 0 4px; font-size:14px; letter-spacing:.5px;}
-  .panel .desc{font-size:12.5px; color:var(--ink-soft); margin-bottom:14px; line-height:1.5;}
-  .field{margin-bottom:14px;}
-  .field label{display:block; font-size:12px; font-weight:600; margin-bottom:6px;}
-  .field input[type=time], .field input[type=number]{
-    font-family:'IBM Plex Mono', monospace; font-size:14px; padding:8px 10px;
-    border:1px solid var(--ink); border-radius:var(--radius); background:var(--paper); width:140px;
-  }
-  .toggle-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px;}
-  .toggle-row .toggle-label{font-size:13px; font-weight:600;}
-  .switch{position:relative; width:44px; height:24px; flex-shrink:0;}
+  .list-panel{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:4px 12px;}
+
+  .eyebrow{font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-faint); margin:0 4px 8px;}
+  .settings-card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:6px;}
+  .caption{font-size:12.5px; color:var(--text-soft); margin:8px 4px 22px; line-height:1.5;}
+  .section-gap{margin-bottom:6px;}
+
+  .row-between{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .row-label{font-size:14px; font-weight:600;}
+
+  .switch{position:relative; width:46px; height:26px; flex-shrink:0;}
   .switch input{opacity:0; width:0; height:0;}
-  .switch .slider{position:absolute; inset:0; background:var(--paper-2); border:1.5px solid var(--ink); border-radius:100px; cursor:pointer; transition:background .15s ease;}
-  .switch .slider::before{content:""; position:absolute; width:16px; height:16px; left:2px; top:2px; background:var(--ink); border-radius:100px; transition:transform .15s ease;}
-  .switch input:checked + .slider{background:var(--jade); border-color:var(--jade);}
-  .switch input:checked + .slider::before{transform:translateX(20px); background:#fff;}
+  .switch .slider{position:absolute; inset:0; background:var(--card-2); border-radius:100px; cursor:pointer; transition:background .15s ease;}
+  .switch .slider::before{content:""; position:absolute; width:20px; height:20px; left:3px; top:3px; background:#fff; border-radius:100px; transition:transform .15s ease;}
+  .switch input:checked + .slider{background:var(--accent);}
+  .switch input:checked + .slider::before{transform:translateX(20px);}
+
+  .stepper{display:flex; align-items:center; gap:14px; background:var(--card-2); border-radius:100px; padding:4px;}
+  .stepper button{
+    width:32px; height:32px; border-radius:100px; border:none; background:var(--bg); color:var(--text);
+    font-size:18px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .stepper button:active{transform:scale(0.9);}
+  .stepper .stepper-value{font-size:16px; font-weight:800; min-width:36px; text-align:center;}
+
+  input[type=time]{
+    font-family:var(--font); font-size:15px; font-weight:600; color:var(--text);
+    padding:9px 12px; border:1px solid var(--border); border-radius:var(--radius-sm);
+    background:var(--card-2); color-scheme:dark;
+  }
 
   .btn{
-    display:inline-block; padding:10px 18px; border-radius:var(--radius); border:1px solid var(--ink);
-    background:var(--ink); color:var(--paper); font-family:'IBM Plex Sans', sans-serif; font-weight:600;
-    font-size:13px; cursor:pointer;
+    display:inline-block; padding:12px 20px; border-radius:var(--radius-sm); border:none;
+    background:var(--accent); color:#fff; font-family:var(--font); font-weight:700;
+    font-size:14px; cursor:pointer; text-align:center;
   }
-  .btn.secondary{background:transparent; color:var(--ink);}
-  .btn.danger{background:transparent; color:var(--seal); border-color:var(--seal);}
-  .notif-status{font-family:'IBM Plex Mono', monospace; font-size:12px; padding:8px 10px; border-radius:var(--radius); margin-bottom:12px; line-height:1.5;}
-  .notif-status.granted{background:rgba(47,107,94,0.12); color:var(--jade-dark);}
-  .notif-status.denied{background:rgba(178,58,46,0.1); color:var(--seal-dark);}
-  .notif-status.default{background:var(--paper-2); color:var(--ink-soft);}
+  .btn.secondary{background:var(--card-2); color:var(--text);}
+  .btn.danger{background:var(--danger-soft); color:var(--danger);}
+  .btn:active{transform:scale(0.98);}
+  .btn.block{display:block; width:100%;}
 
-  footer{text-align:center; font-size:11px; color:var(--ink-soft); margin-top:40px; font-family:'IBM Plex Mono', monospace; letter-spacing:.5px;}
+  .notif-status{font-size:12.5px; padding:10px 12px; border-radius:var(--radius-sm); margin-bottom:12px; line-height:1.5; font-weight:600;}
+  .notif-status.granted{background:var(--success-soft); color:var(--success);}
+  .notif-status.denied{background:var(--danger-soft); color:var(--danger);}
+  .notif-status.default{background:var(--card-2); color:var(--text-soft);}
+
+  .lang-summary{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;}
+  .lang-summary .item{background:var(--card-2); border-radius:var(--radius-sm); padding:10px 6px; text-align:center;}
+  .lang-summary .item.off{opacity:.4;}
+  .lang-summary .item .lbl{font-size:10px; color:var(--text-faint); font-weight:700; text-transform:uppercase; letter-spacing:.5px;}
+  .lang-summary .item .val{font-size:15px; font-weight:800; margin-top:4px;}
+
+  footer{text-align:center; font-size:11px; color:var(--text-faint); margin-top:36px; font-weight:600; letter-spacing:.3px;}
 
   @media (max-width:480px){
-    .hanzi{font-size:42px;}
-    .hanzi.font-en{font-size:32px;}
-    .stats{grid-template-columns:repeat(2,1fr);}
-    .lang-switch button .lbl-native{font-size:13px;}
+    .hanzi{font-size:40px;}
+    .hanzi.font-en{font-size:30px;}
   }
 </style>
 </head>
@@ -225,23 +226,23 @@
 <div class="wrap">
 
   <header class="top">
-    <div class="brand">
-      <span class="cjk" id="brandText">登机</span>
-      <span class="sub" id="brandSub">50 palabras · Chino para viajar</span>
+    <div>
+      <div class="brand-title" id="brandText">中文</div>
+      <div class="brand-sub" id="brandSub">50 palabras · Chino para viajar</div>
     </div>
-    <div class="flight-no">
-      <span id="levelLabel">VIAJE</span><br>
-      <strong id="progressFraction">0 / 50</strong>
+    <div style="text-align:right;">
+      <span class="level-chip" id="levelLabel">VIAJE</span>
+      <div class="progress-num" id="progressFraction">0 / 50</div>
     </div>
   </header>
 
-  <div class="lang-switch" id="langSwitch"></div>
+  <div class="segmented" id="langSwitch"></div>
 
-  <nav class="tabs">
+  <div class="segmented tabs" id="tabSwitch">
     <button class="tab-btn active" data-view="study">Estudiar</button>
     <button class="tab-btn" data-view="list">Palabras</button>
     <button class="tab-btn" data-view="settings">Ajustes</button>
-  </nav>
+  </div>
 
   <section id="view-study" class="view active">
     <div class="stats">
@@ -254,61 +255,83 @@
   </section>
 
   <section id="view-list" class="view">
-    <div class="panel" style="padding:6px 10px;">
-      <div id="wordList"></div>
-    </div>
+    <div class="list-panel"><div id="wordList"></div></div>
   </section>
 
   <section id="view-settings" class="view">
-    <div class="panel">
-      <h3>Recordatorios</h3>
-      <p class="desc">Aviso vía notificaciones del navegador. Solo funcionan mientras esta app siga abierta (aunque sea en segundo plano) — es una app sin servidor propio, no puede despertar tu teléfono si la cerraste del todo. El recordatorio avisa sobre pendientes de los tres idiomas juntos.</p>
-      <div id="compatBanner" class="notif-status denied" style="display:none;"></div>
-      <div id="notifStatus" class="notif-status default">Comprobando permiso de notificaciones…</div>
-      <button class="btn" id="btnEnableNotif">Activar notificaciones</button>
-      <div class="field" style="margin-top:16px;">
-        <label for="reminderTime">Hora de recordatorio diario</label>
-        <input type="time" id="reminderTime" value="08:00">
+
+    <div class="section-gap">
+      <div class="eyebrow">Notificaciones</div>
+      <div class="settings-card">
+        <div class="lang-summary" id="langSummary"></div>
+        <div id="compatBanner" class="notif-status denied" style="display:none;"></div>
+        <div id="notifStatus" class="notif-status default">Comprobando permiso…</div>
+        <button class="btn block" id="btnEnableNotif">Activar notificaciones</button>
       </div>
-      <button class="btn secondary" id="btnTestNotif">Probar notificación</button>
+      <p class="caption">El permiso es único para toda la app. Cada idioma abajo tiene su propio horario y se puede apagar sin afectar a los otros.</p>
     </div>
 
-    <div class="panel">
-      <h3>Vista de la tarjeta — <span id="viewLangLabel">chino</span></h3>
-      <div class="toggle-row">
-        <span class="toggle-label">Mostrar pronunciación en el frente</span>
-        <label class="switch">
-          <input type="checkbox" id="toggleReadingFront">
-          <span class="slider"></span>
-        </label>
+    <div class="section-gap">
+      <div class="eyebrow">Recordatorio — <span id="remindLangLabel">chino</span></div>
+      <div class="settings-card">
+        <div class="row-between">
+          <span class="row-label">Activar para este idioma</span>
+          <label class="switch"><input type="checkbox" id="langNotifToggle"><span class="slider"></span></label>
+        </div>
+        <div class="row-between" style="margin-top:14px;">
+          <span class="row-label">Hora del aviso</span>
+          <input type="time" id="langReminderTime" value="08:00">
+        </div>
       </div>
-      <p class="desc" style="margin-top:8px; margin-bottom:0;">Con esto activado ves la lectura (pinyin / romaji / IPA) apenas aparece la tarjeta, útil mientras aprendés a leer los caracteres. El significado se sigue ocultando hasta que la volteás.</p>
+      <p class="caption">A esa hora, si hay tarjetas pendientes de este idioma, llega una notificación puntual — no de los otros dos.</p>
+      <button class="btn secondary block" id="btnTestNotif" style="margin-top:-8px; margin-bottom:22px;">Probar notificación de <span id="testLangLabel">chino</span></button>
     </div>
 
-    <div class="panel">
-      <h3>Ritmo de tarjetas nuevas — <span id="paceLangLabel">chino</span></h3>
-      <p class="desc">Cuántas palabras nuevas de este idioma se introducen por día. Cada idioma tiene su propio ritmo y su propio progreso independiente.</p>
-      <div class="field">
-        <label for="newPerDay">Nuevas por día</label>
-        <input type="number" id="newPerDay" min="1" value="8">
+    <div class="section-gap">
+      <div class="eyebrow">Vista de la tarjeta — <span id="viewLangLabel">chino</span></div>
+      <div class="settings-card">
+        <div class="row-between">
+          <span class="row-label">Mostrar pronunciación en el frente</span>
+          <label class="switch"><input type="checkbox" id="toggleReadingFront"><span class="slider"></span></label>
+        </div>
       </div>
-      <p class="desc" id="etaText" style="margin-top:-4px;"></p>
+      <p class="caption">Con esto activado ves la lectura apenas aparece la tarjeta. El significado se sigue ocultando hasta que la volteás.</p>
     </div>
 
-    <div class="panel">
-      <h3>Pronunciación</h3>
-      <p class="desc">El audio usa la síntesis de voz de tu propio navegador (no requiere conexión especial). La calidad de la voz depende del dispositivo — en iPhone/Mac suele sonar mejor que en algunos navegadores de escritorio.</p>
-      <button class="btn secondary" id="btnTestVoice">Probar voz de <span id="voiceLangLabel">chino</span></button>
+    <div class="section-gap">
+      <div class="eyebrow">Ritmo de tarjetas nuevas — <span id="paceLangLabel">chino</span></div>
+      <div class="settings-card">
+        <div class="row-between">
+          <span class="row-label">Nuevas por día</span>
+          <div class="stepper">
+            <button id="stepMinus">−</button>
+            <span class="stepper-value" id="newPerDayValue">8</span>
+            <button id="stepPlus">+</button>
+          </div>
+        </div>
+      </div>
+      <p class="caption" id="etaText">—</p>
     </div>
 
-    <div class="panel">
-      <h3>Progreso — <span id="resetLangLabel">chino</span></h3>
-      <p class="desc">Esto borra el historial de repaso de este idioma únicamente y vuelve a empezar desde cero. Los otros dos idiomas no se tocan.</p>
-      <button class="btn danger" id="btnReset">Reiniciar progreso de este idioma</button>
+    <div class="section-gap">
+      <div class="eyebrow">Pronunciación</div>
+      <div class="settings-card">
+        <button class="btn secondary block" id="btnTestVoice">Probar voz de <span id="voiceLangLabel">chino</span></button>
+      </div>
+      <p class="caption">Usa la síntesis de voz de tu navegador. La calidad depende del dispositivo.</p>
     </div>
+
+    <div class="section-gap">
+      <div class="eyebrow">Progreso — <span id="resetLangLabel">chino</span></div>
+      <div class="settings-card">
+        <button class="btn danger block" id="btnReset">Reiniciar progreso de este idioma</button>
+      </div>
+      <p class="caption">Borra el historial de repaso de este idioma únicamente. Los otros dos no se tocan.</p>
+    </div>
+
   </section>
 
-  <footer>基于 SM-2 · 记忆间隔算法</footer>
+  <footer>SM-2 · Repetición espaciada</footer>
 </div>
 
 <script>
@@ -324,7 +347,7 @@ function speakerSVG(){
 }
 
 /* ============================================================
-   VOCABULARIO — CHINO (50, viaje) — con mnemotecnia de caracteres
+   VOCABULARIO — CHINO (50, viaje, con mnemotecnia)
    ============================================================ */
 const VOCAB_ZH = [
 {t:"你好", r:"nǐ hǎo", es:"Hola", cat:"saludo", use:"Saludo universal, úsalo con cualquiera.", mn:"好 = 女 (mujer) + 子 (niño): una madre con su hijo simboliza 'bueno'."},
@@ -486,7 +509,7 @@ const VOCAB_EN = [
 ];
 
 /* ============================================================
-   VOCABULARIO — JAPONÉS (nivel básico, ~170 palabras)
+   VOCABULARIO — JAPONÉS (nivel básico, ~172 palabras)
    ============================================================ */
 const VOCAB_JA = [
 {t:"おはよう", r:"ohayou", es:"Buenos días", cat:"saludo", use:"Versión informal; con ございます es formal."},
@@ -664,16 +687,17 @@ const VOCAB_JA = [
 ];
 
 const LANGS = {
-  zh: { code:"zh", label:"中文", labelFont:"font-zh", sublabel:"Chino", brand:"登机", brandFont:"", subBase:"Chino para viajar", levelLabel:"VIAJE", ttsLang:"zh-CN", fontClass:"", readingLabel:"PINYIN", vocab:VOCAB_ZH },
-  en: { code:"en", label:"English", labelFont:"font-en", sublabel:"Inglés", brand:"BOARDING", brandFont:"font-en", subBase:"Inglés nivel intermedio", levelLabel:"INTERMEDIO", ttsLang:"en-US", fontClass:"font-en", readingLabel:"IPA", vocab:VOCAB_EN },
-  ja: { code:"ja", label:"日本語", labelFont:"font-ja", sublabel:"Japonés", brand:"搭乗", brandFont:"font-ja", subBase:"Japonés básico", levelLabel:"BÁSICO", ttsLang:"ja-JP", fontClass:"font-ja", readingLabel:"ROMAJI", vocab:VOCAB_JA },
+  zh: { code:"zh", label:"中文", sublabel:"Chino", brand:"中文", subBase:"Chino para viajar", levelLabel:"VIAJE", ttsLang:"zh-CN", fontClass:"", readingLabel:"PINYIN", vocab:VOCAB_ZH, defaultTime:"08:00" },
+  en: { code:"en", label:"English", sublabel:"Inglés", brand:"English", subBase:"Inglés nivel intermedio", levelLabel:"INTERMEDIO", ttsLang:"en-US", fontClass:"font-en", readingLabel:"IPA", vocab:VOCAB_EN, defaultTime:"14:00" },
+  ja: { code:"ja", label:"日本語", sublabel:"Japonés", brand:"日本語", subBase:"Japonés básico", levelLabel:"BÁSICO", ttsLang:"ja-JP", fontClass:"", readingLabel:"ROMAJI", vocab:VOCAB_JA, defaultTime:"20:00" },
 };
 const LANG_ORDER = ["zh","en","ja"];
 
 /* ============================================================
-   ESTADO Y PERSISTENCIA (con migración desde v1/v2)
+   ESTADO Y PERSISTENCIA (con migración desde v1/v2/v3)
    ============================================================ */
-const STORE_KEY = "travelSR_v3";
+const STORE_KEY = "travelSR_v4";
+const V3_KEY = "travelSR_v3";
 const V2_KEY = "travelSR_v2";
 const V1_KEY = "mandarinSR_v1";
 
@@ -688,21 +712,41 @@ function defaultLangState(lang){
     newPerDay: 8,
     newIntroducedToday: { date: todayISO(), count: 0 },
     showReadingFront: true,
+    reminderTime: LANGS[lang].defaultTime,
+    notifEnabled: true,
+    lastNotifiedDate: null,
   };
 }
 
 function defaultState(){
   return {
     activeLanguage: "zh",
-    settings: { reminderTime: "08:00", lastNotifiedDate: null },
     languages: { zh: defaultLangState("zh"), en: defaultLangState("en"), ja: defaultLangState("ja") },
   };
 }
 
 function migrate(){
-  // v2 -> v3: el chino conserva el mismo vocabulario (50, mismo orden), migra directo.
-  // Inglés y japonés cambiaron por completo de contenido, así que arrancan de cero.
   try{
+    const rawV3 = localStorage.getItem(V3_KEY);
+    if(rawV3){
+      const old = JSON.parse(rawV3);
+      if(old.languages && old.languages.zh && old.languages.en && old.languages.ja){
+        const fresh = defaultState();
+        LANG_ORDER.forEach(code=>{
+          const oldLs = old.languages[code];
+          if(oldLs && oldLs.cards && oldLs.cards.length === LANGS[code].vocab.length){
+            fresh.languages[code].cards = oldLs.cards;
+            fresh.languages[code].newPerDay = oldLs.newPerDay || 8;
+            fresh.languages[code].newIntroducedToday = oldLs.newIntroducedToday || { date: todayISO(), count: 0 };
+            fresh.languages[code].showReadingFront = typeof oldLs.showReadingFront === "boolean" ? oldLs.showReadingFront : true;
+          }
+        });
+        if(old.settings && old.settings.reminderTime){
+          fresh.languages.zh.reminderTime = old.settings.reminderTime;
+        }
+        return fresh;
+      }
+    }
     const rawV2 = localStorage.getItem(V2_KEY);
     if(rawV2){
       const old = JSON.parse(rawV2);
@@ -710,9 +754,7 @@ function migrate(){
         const fresh = defaultState();
         fresh.languages.zh.cards = old.languages.zh.cards;
         fresh.languages.zh.newPerDay = old.languages.zh.newPerDay || 8;
-        fresh.languages.zh.newIntroducedToday = old.languages.zh.newIntroducedToday || { date: todayISO(), count: 0 };
-        fresh.settings.reminderTime = old.settings?.reminderTime || "08:00";
-        fresh.settings.lastNotifiedDate = old.settings?.lastNotifiedDate || null;
+        if(old.settings && old.settings.reminderTime) fresh.languages.zh.reminderTime = old.settings.reminderTime;
         return fresh;
       }
     }
@@ -723,11 +765,10 @@ function migrate(){
         const fresh = defaultState();
         fresh.languages.zh.cards = old.cards;
         fresh.languages.zh.newPerDay = old.settings?.newPerDay || 8;
-        fresh.settings.reminderTime = old.settings?.reminderTime || "08:00";
         return fresh;
       }
     }
-  }catch(e){ /* si falla la migración, seguimos con estado limpio */ }
+  }catch(e){ /* si falla, arrancamos limpio */ }
   return null;
 }
 
@@ -736,15 +777,7 @@ function load(){
     const raw = localStorage.getItem(STORE_KEY);
     if(raw){
       const parsed = JSON.parse(raw);
-      if(parsed.languages && parsed.languages.zh && parsed.languages.en && parsed.languages.ja){
-        // asegurar que campos nuevos existan si vienen de una v3 más vieja
-        LANG_ORDER.forEach(code=>{
-          if(typeof parsed.languages[code].showReadingFront === "undefined"){
-            parsed.languages[code].showReadingFront = true;
-          }
-        });
-        return parsed;
-      }
+      if(parsed.languages && parsed.languages.zh && parsed.languages.en && parsed.languages.ja) return parsed;
     }
     const migrated = migrate();
     if(migrated) return migrated;
@@ -776,7 +809,6 @@ function resetNewCounterIfNewDay(langState){
    ============================================================ */
 function gradeCard(card, q){
   card.ef = Math.max(1.3, card.ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
-
   if(q < 3){
     card.n = Math.max(0, card.n - 1);
     card.interval = Math.max(1, Math.round(card.interval / 2) || 1);
@@ -788,7 +820,6 @@ function gradeCard(card, q){
     else card.interval = Math.ceil(card.interval * card.ef);
     card.status = card.interval >= 21 ? "mastered" : (card.n <= 2 ? "learning" : "review");
   }
-
   const dueDate = new Date();
   dueDate.setDate(dueDate.getDate() + card.interval);
   card.due = dueDate.getFullYear()+"-"+String(dueDate.getMonth()+1).padStart(2,"0")+"-"+String(dueDate.getDate()).padStart(2,"0");
@@ -803,7 +834,6 @@ function getDueReviews(langCode){
   const today = todayISO();
   return ls.cards.filter(c => c.status !== "new" && c.due <= today).sort((a,b)=>a.due.localeCompare(b.due));
 }
-
 function getAvailableNewCards(langCode){
   const ls = state.languages[langCode];
   resetNewCounterIfNewDay(ls);
@@ -811,26 +841,14 @@ function getAvailableNewCards(langCode){
   if(remaining <= 0) return [];
   return ls.cards.filter(c => c.status === "new").slice(0, remaining);
 }
-
-function buildQueue(langCode){
-  return [...getDueReviews(langCode), ...getAvailableNewCards(langCode)];
-}
+function buildQueue(langCode){ return [...getDueReviews(langCode), ...getAvailableNewCards(langCode)]; }
 
 let sessionQueue = [];
 let currentCard = null;
 let flipped = false;
 
-function refreshQueue(){
-  sessionQueue = buildQueue(state.activeLanguage);
-  nextCard();
-}
-
-function nextCard(){
-  flipped = false;
-  currentCard = sessionQueue.length ? sessionQueue[0] : null;
-  renderStudy();
-  renderStats();
-}
+function refreshQueue(){ sessionQueue = buildQueue(state.activeLanguage); nextCard(); }
+function nextCard(){ flipped = false; currentCard = sessionQueue.length ? sessionQueue[0] : null; renderStudy(); renderStats(); }
 
 /* ============================================================
    TTS
@@ -841,24 +859,20 @@ function speak(text, langCode){
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = LANGS[langCode].ttsLang;
-    u.rate = 0.85;
-    u.pitch = 1;
+    u.rate = 0.85; u.pitch = 1;
     window.speechSynthesis.speak(u);
   }catch(e){ console.error("No se pudo reproducir el audio.", e); }
 }
 
 /* ============================================================
-   RENDER: selector de idioma
+   RENDER: selector de idioma + tabs
    ============================================================ */
 function renderLangSwitch(){
   const el = document.getElementById("langSwitch");
   el.innerHTML = LANG_ORDER.map(code=>{
     const L = LANGS[code];
     const active = state.activeLanguage === code ? "active" : "";
-    return `<button data-lang="${code}" class="${active}">
-      <span class="lbl-native ${L.labelFont}">${L.label}</span>
-      <span class="lbl-sub">${L.sublabel}</span>
-    </button>`;
+    return `<button data-lang="${code}" class="${active}">${L.label}<span class="seg-sub">${L.sublabel}</span></button>`;
   }).join("");
   el.querySelectorAll("button").forEach(btn=>{
     btn.addEventListener("click", ()=>{
@@ -874,7 +888,6 @@ function onLanguageChange(){
   renderLangSwitch();
   const L = activeLang();
   document.getElementById("brandText").textContent = L.brand;
-  document.getElementById("brandText").className = "cjk " + L.brandFont;
   document.getElementById("brandSub").textContent = `${L.vocab.length} palabras · ${L.subBase}`;
   document.getElementById("levelLabel").textContent = L.levelLabel;
   refreshQueue();
@@ -893,8 +906,8 @@ function renderStudy(){
 
   if(!currentCard){
     studyArea.innerHTML = `
-      <div class="ticket empty-state" style="cursor:default;">
-        <div class="cjk-big">好了</div>
+      <div class="flash-card empty-state" style="cursor:default;">
+        <div class="emoji-big">✅</div>
         <p>No hay tarjetas pendientes de ${L.sublabel.toLowerCase()} por ahora.<br>Volvé más tarde, probá otro idioma, o subí "nuevas por día" en Ajustes.</p>
       </div>`;
     return;
@@ -904,15 +917,15 @@ function renderStudy(){
   const isNew = currentCard.status === "new";
 
   studyArea.innerHTML = `
-    <div class="ticket-outer">
-      <div class="ticket" id="ticketEl">
-        <svg class="stamp" id="stampEl" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="42" fill="none" stroke-width="4"/>
-          <text x="50" y="60" font-size="40" text-anchor="middle">印</text>
+    <div class="card-outer">
+      <div class="flash-card" id="ticketEl">
+        <svg class="burst" id="stampEl" viewBox="0 0 52 52">
+          <circle cx="26" cy="26" r="26"/>
+          <path d="M15 27l7 7 15-15"/>
         </svg>
-        <div class="ticket-head">
-          <span>Nº <strong>${String(currentCard.id+1).padStart(3,"0")}</strong> / ${L.vocab.length}</span>
-          <span>${isNew ? "NUEVA" : "REPASO · int. " + currentCard.interval + "d"}</span>
+        <div class="card-top-row">
+          <span class="idx-label">Nº ${String(currentCard.id+1).padStart(3,"0")} / ${L.vocab.length}</span>
+          <span class="status-pill ${isNew ? 'new' : 'review'}">${isNew ? "NUEVA" : "REPASO · " + currentCard.interval + "d"}</span>
         </div>
         <div class="card-face">
           <span class="category-tag">${w.cat}</span>
@@ -947,13 +960,8 @@ function renderStudy(){
   `;
 
   document.getElementById("ticketEl").addEventListener("click", () => {
-    if(!flipped){
-      flipped = true;
-      renderStudy();
-      speak(w.t, state.activeLanguage);
-    }
+    if(!flipped){ flipped = true; renderStudy(); speak(w.t, state.activeLanguage); }
   });
-
   const speakFront = document.getElementById("speakFront");
   if(speakFront) speakFront.addEventListener("click", (e)=>{ e.stopPropagation(); speak(w.t, state.activeLanguage); });
   const speakBack = document.getElementById("speakBack");
@@ -970,17 +978,13 @@ function handleGrade(q){
     resetNewCounterIfNewDay(ls);
     ls.newIntroducedToday.count += 1;
   }
-
   gradeCard(currentCard, q);
-
   if(q >= 4){
     const stamp = document.getElementById("stampEl");
     if(stamp) stamp.classList.add("fire");
-    setTimeout(()=>{ sessionQueue.shift(); nextCard(); renderList(); }, 420);
+    setTimeout(()=>{ sessionQueue.shift(); nextCard(); renderList(); }, 380);
   } else {
-    sessionQueue.shift();
-    nextCard();
-    renderList();
+    sessionQueue.shift(); nextCard(); renderList();
   }
 }
 
@@ -991,17 +995,11 @@ function renderStats(){
   const code = state.activeLanguage;
   const ls = activeState();
   const L = activeLang();
-  const due = getDueReviews(code).length;
-  const newAvail = getAvailableNewCards(code).length;
-  const learning = ls.cards.filter(c=>c.status==="learning").length;
-  const mastered = ls.cards.filter(c=>c.status==="mastered").length;
-  const known = ls.cards.filter(c=>c.status!=="new").length;
-
-  document.getElementById("statDue").textContent = due;
-  document.getElementById("statNew").textContent = newAvail;
-  document.getElementById("statLearning").textContent = learning;
-  document.getElementById("statMastered").textContent = mastered;
-  document.getElementById("progressFraction").textContent = `${known} / ${L.vocab.length}`;
+  document.getElementById("statDue").textContent = getDueReviews(code).length;
+  document.getElementById("statNew").textContent = getAvailableNewCards(code).length;
+  document.getElementById("statLearning").textContent = ls.cards.filter(c=>c.status==="learning").length;
+  document.getElementById("statMastered").textContent = ls.cards.filter(c=>c.status==="mastered").length;
+  document.getElementById("progressFraction").textContent = `${ls.cards.filter(c=>c.status!=="new").length} / ${L.vocab.length}`;
 }
 
 /* ============================================================
@@ -1012,8 +1010,7 @@ function renderList(){
   const ls = activeState();
   const container = document.getElementById("wordList");
   const today = todayISO();
-
-  const rows = ls.cards.map(c=>{
+  container.innerHTML = ls.cards.map(c=>{
     const w = L.vocab[c.id];
     let dueTxt = "—";
     if(c.status !== "new"){
@@ -1032,18 +1029,13 @@ function renderList(){
         <span class="due-txt">${dueTxt}</span>
       </div>`;
   }).join("");
-  container.innerHTML = rows;
-
   container.querySelectorAll("[data-speak-idx]").forEach(btn=>{
-    btn.addEventListener("click", ()=>{
-      const idx = parseInt(btn.dataset.speakIdx, 10);
-      speak(L.vocab[idx].t, state.activeLanguage);
-    });
+    btn.addEventListener("click", ()=>{ speak(L.vocab[parseInt(btn.dataset.speakIdx,10)].t, state.activeLanguage); });
   });
 }
 
 /* ============================================================
-   NOTIFICACIONES — vía Service Worker (requisito de iOS/Safari/Edge móvil)
+   NOTIFICACIONES — por idioma, vía Service Worker
    ============================================================ */
 const hasSW = "serviceWorker" in navigator;
 const isSecureCtx = window.isSecureContext;
@@ -1053,28 +1045,17 @@ let swRegistration = null;
 
 async function initServiceWorker(){
   if(!hasSW || !isSecureCtx) return;
-  try{
-    swRegistration = await navigator.serviceWorker.register("./sw.js");
-  }catch(e){
-    console.error("No se pudo registrar el service worker.", e);
-    swRegistration = null;
-  }
+  try{ swRegistration = await navigator.serviceWorker.register("./sw.js"); }
+  catch(e){ console.error("No se pudo registrar el service worker.", e); swRegistration = null; }
 }
 
 async function notifyUser(title, body){
   if(!("Notification" in window) || Notification.permission !== "granted") return;
   try{
-    if(swRegistration){
-      await swRegistration.showNotification(title, { body });
-    } else if(hasSW && isSecureCtx){
-      const reg = await navigator.serviceWorker.ready;
-      await reg.showNotification(title, { body });
-    } else {
-      new Notification(title, { body }); // fallback: navegadores de escritorio sin SW
-    }
-  }catch(e){
-    console.error("No se pudo mostrar la notificación.", e);
-  }
+    if(swRegistration){ await swRegistration.showNotification(title, { body }); }
+    else if(hasSW && isSecureCtx){ const reg = await navigator.serviceWorker.ready; await reg.showNotification(title, { body }); }
+    else { new Notification(title, { body }); }
+  }catch(e){ console.error("No se pudo mostrar la notificación.", e); }
 }
 
 const notifStatusEl = document.getElementById("notifStatus");
@@ -1083,18 +1064,14 @@ const compatBannerEl = document.getElementById("compatBanner");
 function renderCompatBanner(){
   const msgs = [];
   if(!isSecureCtx){
-    msgs.push("Esta página no se está sirviendo por HTTPS (por ejemplo, se abrió como archivo local). Sin una URL https, las notificaciones no pueden activarse — es una restricción del sistema, no algo que se resuelva desde acá.");
+    msgs.push("Esta página no se está sirviendo por HTTPS (por ejemplo, se abrió como archivo local). Sin una URL https, las notificaciones no pueden activarse — es una restricción del sistema.");
   } else if(!hasSW){
     msgs.push("Tu navegador no soporta service workers, así que las notificaciones no van a funcionar en este dispositivo.");
   } else if(isIOS && !isStandalone){
-    msgs.push("Estás en iPhone/iPad pero abriste esto en una pestaña normal. En iOS las notificaciones solo funcionan si agregás esta página a tu pantalla de inicio (compartir → Agregar a pantalla de inicio) y la abrís desde ese ícono, no desde el navegador.");
+    msgs.push("Estás en iPhone/iPad pero abriste esto en una pestaña normal. En iOS las notificaciones solo funcionan agregando esta página a tu pantalla de inicio y abriéndola desde ese ícono.");
   }
-  if(msgs.length){
-    compatBannerEl.style.display = "block";
-    compatBannerEl.innerHTML = msgs.map(m=>`<p style="margin:0;">${m}</p>`).join("");
-  } else {
-    compatBannerEl.style.display = "none";
-  }
+  if(msgs.length){ compatBannerEl.style.display = "block"; compatBannerEl.innerHTML = msgs.map(m=>`<p style="margin:0;">${m}</p>`).join(""); }
+  else{ compatBannerEl.style.display = "none"; }
 }
 
 function updateNotifStatusUI(){
@@ -1104,16 +1081,21 @@ function updateNotifStatusUI(){
     return;
   }
   const perm = Notification.permission;
-  if(perm === "granted"){
-    notifStatusEl.textContent = "Notificaciones activadas.";
-    notifStatusEl.className = "notif-status granted";
-  } else if(perm === "denied"){
-    notifStatusEl.textContent = "Notificaciones bloqueadas — activalas desde la configuración del navegador para este sitio.";
-    notifStatusEl.className = "notif-status denied";
-  } else {
-    notifStatusEl.textContent = "Notificaciones no activadas todavía.";
-    notifStatusEl.className = "notif-status default";
-  }
+  if(perm === "granted"){ notifStatusEl.textContent = "Notificaciones activadas."; notifStatusEl.className = "notif-status granted"; }
+  else if(perm === "denied"){ notifStatusEl.textContent = "Notificaciones bloqueadas — activalas desde la configuración del navegador."; notifStatusEl.className = "notif-status denied"; }
+  else{ notifStatusEl.textContent = "Notificaciones no activadas todavía."; notifStatusEl.className = "notif-status default"; }
+}
+
+function renderLangSummary(){
+  const el = document.getElementById("langSummary");
+  el.innerHTML = LANG_ORDER.map(code=>{
+    const ls = state.languages[code];
+    const L = LANGS[code];
+    return `<div class="item ${ls.notifEnabled ? '' : 'off'}">
+      <div class="lbl">${L.sublabel}</div>
+      <div class="val">${ls.notifEnabled ? ls.reminderTime : '—'}</div>
+    </div>`;
+  }).join("");
 }
 
 document.getElementById("btnEnableNotif").addEventListener("click", async ()=>{
@@ -1123,11 +1105,10 @@ document.getElementById("btnEnableNotif").addEventListener("click", async ()=>{
 });
 
 document.getElementById("btnTestNotif").addEventListener("click", ()=>{
+  const L = activeLang();
   if(Notification.permission === "granted"){
-    notifyUser("Vocabulario de viaje", "Así se ve un recordatorio.");
-  } else {
-    alert("Primero activá las notificaciones.");
-  }
+    notifyUser(`Hora de ${L.sublabel.toLowerCase()}`, `Así se ve un recordatorio de ${L.sublabel.toLowerCase()}.`);
+  } else { alert("Primero activá las notificaciones."); }
 });
 
 document.getElementById("btnTestVoice").addEventListener("click", ()=>{
@@ -1137,25 +1118,25 @@ document.getElementById("btnTestVoice").addEventListener("click", ()=>{
 
 let lastAdHocNotifyTs = 0;
 
-function totalPendingAcrossLanguages(){
-  return LANG_ORDER.reduce((sum, code) => sum + getDueReviews(code).length + getAvailableNewCards(code).length, 0);
-}
-
 function checkNotifications(){
   if(!("Notification" in window) || Notification.permission !== "granted") return;
-
   const now = new Date();
   const currentHM = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
   const today = todayISO();
 
-  if(currentHM === state.settings.reminderTime && state.settings.lastNotifiedDate !== today){
-    const total = totalPendingAcrossLanguages();
-    if(total > 0){
-      notifyUser("Hora de estudiar", `${total} palabra${total===1?"":"s"} te esperan entre tus idiomas.`);
+  LANG_ORDER.forEach(code=>{
+    const ls = state.languages[code];
+    if(!ls.notifEnabled) return;
+    if(currentHM === ls.reminderTime && ls.lastNotifiedDate !== today){
+      const due = getDueReviews(code).length + getAvailableNewCards(code).length;
+      if(due > 0){
+        const name = LANGS[code].sublabel.toLowerCase();
+        notifyUser(`Hora de ${name}`, `${due} palabra${due===1?"":"s"} de ${name} te esperan.`);
+      }
+      ls.lastNotifiedDate = today;
+      save();
     }
-    state.settings.lastNotifiedDate = today;
-    save();
-  }
+  });
 
   if(document.hidden){
     const totalDue = LANG_ORDER.reduce((sum, code) => sum + getDueReviews(code).length, 0);
@@ -1171,22 +1152,26 @@ setInterval(checkNotifications, 30000);
 /* ============================================================
    AJUSTES
    ============================================================ */
-const reminderInput = document.getElementById("reminderTime");
-const newPerDayInput = document.getElementById("newPerDay");
+const langReminderTime = document.getElementById("langReminderTime");
+const langNotifToggle = document.getElementById("langNotifToggle");
+const newPerDayValue = document.getElementById("newPerDayValue");
 const etaText = document.getElementById("etaText");
 const toggleReadingFront = document.getElementById("toggleReadingFront");
 
 function renderSettings(){
   const L = activeLang();
   const ls = activeState();
-  reminderInput.value = state.settings.reminderTime;
-  newPerDayInput.value = ls.newPerDay;
-  newPerDayInput.max = L.vocab.length;
+
+  renderLangSummary();
+  langReminderTime.value = ls.reminderTime;
+  langNotifToggle.checked = ls.notifEnabled;
+  newPerDayValue.textContent = ls.newPerDay;
   toggleReadingFront.checked = ls.showReadingFront;
-  document.getElementById("viewLangLabel").textContent = L.sublabel.toLowerCase();
-  document.getElementById("paceLangLabel").textContent = L.sublabel.toLowerCase();
-  document.getElementById("voiceLangLabel").textContent = L.sublabel.toLowerCase();
-  document.getElementById("resetLangLabel").textContent = L.sublabel.toLowerCase();
+
+  ["remindLangLabel","testLangLabel","viewLangLabel","paceLangLabel","voiceLangLabel","resetLangLabel"].forEach(id=>{
+    document.getElementById(id).textContent = L.sublabel.toLowerCase();
+  });
+
   updateEta();
   updateNotifStatusUI();
   renderCompatBanner();
@@ -1196,43 +1181,38 @@ function updateEta(){
   const ls = activeState();
   const L = activeLang();
   const remainingNew = ls.cards.filter(c=>c.status==="new").length;
-  const perDay = Math.max(1, parseInt(newPerDayInput.value,10) || 1);
+  const perDay = Math.max(1, ls.newPerDay);
   const days = Math.ceil(remainingNew / perDay);
   etaText.textContent = remainingNew === 0
     ? `Ya conociste las ${L.vocab.length} palabras de este idioma al menos una vez.`
     : `A este ritmo vas a conocer las ${L.vocab.length} en ${days} día${days===1?"":"s"}.`;
 }
 
-reminderInput.addEventListener("change", ()=>{
-  state.settings.reminderTime = reminderInput.value;
-  save();
-});
+langReminderTime.addEventListener("change", ()=>{ activeState().reminderTime = langReminderTime.value; save(); renderLangSummary(); });
+langNotifToggle.addEventListener("change", ()=>{ activeState().notifEnabled = langNotifToggle.checked; save(); renderLangSummary(); });
 
-newPerDayInput.addEventListener("input", ()=>{
+document.getElementById("stepMinus").addEventListener("click", ()=>{
+  const ls = activeState();
+  ls.newPerDay = Math.max(1, ls.newPerDay - 1);
+  save(); newPerDayValue.textContent = ls.newPerDay; updateEta(); refreshQueue(); renderStats();
+});
+document.getElementById("stepPlus").addEventListener("click", ()=>{
+  const ls = activeState();
   const L = activeLang();
-  const v = Math.min(L.vocab.length, Math.max(1, parseInt(newPerDayInput.value,10) || 1));
-  activeState().newPerDay = v;
-  save();
-  updateEta();
-  refreshQueue();
-  renderStats();
+  ls.newPerDay = Math.min(L.vocab.length, ls.newPerDay + 1);
+  save(); newPerDayValue.textContent = ls.newPerDay; updateEta(); refreshQueue(); renderStats();
 });
 
 toggleReadingFront.addEventListener("change", ()=>{
   activeState().showReadingFront = toggleReadingFront.checked;
-  save();
-  renderStudy();
+  save(); renderStudy();
 });
 
 document.getElementById("btnReset").addEventListener("click", ()=>{
   const L = activeLang();
   if(confirm(`¿Seguro? Esto borra todo tu progreso de ${L.sublabel.toLowerCase()}. Los otros idiomas no se ven afectados.`)){
     state.languages[state.activeLanguage] = defaultLangState(state.activeLanguage);
-    save();
-    refreshQueue();
-    renderStats();
-    renderList();
-    renderSettings();
+    save(); refreshQueue(); renderStats(); renderList(); renderSettings();
   }
 });
 
@@ -1255,7 +1235,6 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
    ============================================================ */
 renderLangSwitch();
 document.getElementById("brandText").textContent = activeLang().brand;
-document.getElementById("brandText").className = "cjk " + activeLang().brandFont;
 document.getElementById("brandSub").textContent = `${activeLang().vocab.length} palabras · ${activeLang().subBase}`;
 document.getElementById("levelLabel").textContent = activeLang().levelLabel;
 refreshQueue();
