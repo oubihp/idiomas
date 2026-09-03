@@ -192,6 +192,15 @@
     padding:9px 12px; border:1px solid var(--border); border-radius:var(--radius-sm);
     background:var(--card-2); color-scheme:dark;
   }
+  select{
+    font-family:var(--font); font-size:13px; font-weight:600; color:var(--text);
+    padding:9px 10px; border:1px solid var(--border); border-radius:var(--radius-sm);
+    background:var(--card-2); color-scheme:dark; max-width:190px;
+  }
+  select:disabled{color:var(--text-faint);}
+
+  @keyframes pulseRed{ 0%,100%{opacity:1;} 50%{opacity:.45;} }
+  .recording-pulse{animation:pulseRed 1s ease-in-out infinite;}
 
   .btn{
     display:inline-block; padding:12px 20px; border-radius:var(--radius-sm); border:none;
@@ -241,6 +250,7 @@
   <div class="segmented tabs" id="tabSwitch">
     <button class="tab-btn active" data-view="study">Estudiar</button>
     <button class="tab-btn" data-view="list">Palabras</button>
+    <button class="tab-btn" data-view="shadow">Hablar</button>
     <button class="tab-btn" data-view="settings">Ajustes</button>
   </div>
 
@@ -256,6 +266,52 @@
 
   <section id="view-list" class="view">
     <div class="list-panel"><div id="wordList"></div></div>
+  </section>
+
+  <section id="view-shadow" class="view">
+    <div class="flash-card" style="cursor:default;">
+      <div class="card-top-row">
+        <span class="idx-label" id="shadowIdxLabel">Nº 001 / 50</span>
+        <div style="display:flex; gap:6px;">
+          <button class="speak-btn small" id="shadowPrev" title="Anterior">‹</button>
+          <button class="speak-btn small" id="shadowShuffle" title="Aleatoria">🔀</button>
+          <button class="speak-btn small" id="shadowNext" title="Siguiente">›</button>
+        </div>
+      </div>
+      <div class="card-face" style="gap:12px;">
+        <span class="category-tag" id="shadowCat">saludo</span>
+        <div class="hanzi" id="shadowWord">你好</div>
+        <div class="reading-front" id="shadowReading">nǐ hǎo</div>
+        <div class="meaning" id="shadowMeaning" style="font-size:20px;">Hola</div>
+      </div>
+    </div>
+
+    <div class="settings-card" style="margin-top:14px;">
+      <div class="row-between" style="margin-bottom:14px;">
+        <span class="row-label">Velocidad</span>
+        <div class="segmented" style="margin:0; width:170px;" id="speedToggle">
+          <button data-speed="normal" class="active">Normal</button>
+          <button data-speed="slow">Lento</button>
+        </div>
+      </div>
+      <button class="btn secondary block" id="shadowListen" style="margin-bottom:10px;">🔊 Escuchar original</button>
+      <button class="btn block" id="shadowRecordBtn">● Grabar mi voz</button>
+      <div id="shadowRecordingStatus" class="notif-status danger" style="display:none; text-align:center; background:var(--danger-soft); color:var(--danger); margin-top:10px; margin-bottom:0;"></div>
+
+      <div id="shadowPlaybackArea" style="display:none; margin-top:16px;">
+        <div class="row-between" style="margin-bottom:10px;">
+          <span class="row-label">Tu grabación</span>
+          <span style="font-size:11.5px; color:var(--text-faint);">no se guarda al salir</span>
+        </div>
+        <audio id="shadowAudioPlayer" controls style="width:100%; margin-bottom:10px;"></audio>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn secondary" id="shadowCompare">Comparar</button>
+          <button class="btn secondary" id="shadowRerecord">Grabar de nuevo</button>
+        </div>
+      </div>
+    </div>
+    <div id="micCompatBanner" class="notif-status denied" style="display:none; margin-top:14px;"></div>
+    <p class="caption">Shadowing: escuchá la palabra y repetila en simultáneo, calcando ritmo y entonación — no la memoria, sino el sonido. Compará tu grabación con el original las veces que quieras.</p>
   </section>
 
   <section id="view-settings" class="view">
@@ -314,11 +370,15 @@
     </div>
 
     <div class="section-gap">
-      <div class="eyebrow">Pronunciación</div>
+      <div class="eyebrow">Pronunciación — <span id="voiceLangLabel2">chino</span></div>
       <div class="settings-card">
+        <div class="row-between" style="margin-bottom:12px;">
+          <span class="row-label">Voz</span>
+          <select id="voiceSelect"></select>
+        </div>
         <button class="btn secondary block" id="btnTestVoice">Probar voz de <span id="voiceLangLabel">chino</span></button>
       </div>
-      <p class="caption">Usa la síntesis de voz de tu navegador. La calidad depende del dispositivo.</p>
+      <p class="caption" id="voiceCaption">Usa las voces instaladas en tu dispositivo. Si no aparece ninguna que suene natural, revisá Ajustes del iPhone → Accesibilidad → Contenido hablado → Voces, y descargá una voz "Mejorada" o "Premium" del idioma — las que vienen por defecto suenan más robóticas.</p>
     </div>
 
     <div class="section-gap">
@@ -687,9 +747,9 @@ const VOCAB_JA = [
 ];
 
 const LANGS = {
-  zh: { code:"zh", label:"中文", sublabel:"Chino", brand:"中文", subBase:"Chino para viajar", levelLabel:"VIAJE", ttsLang:"zh-CN", fontClass:"", readingLabel:"PINYIN", vocab:VOCAB_ZH, defaultTime:"08:00" },
-  en: { code:"en", label:"English", sublabel:"Inglés", brand:"English", subBase:"Inglés nivel intermedio", levelLabel:"INTERMEDIO", ttsLang:"en-US", fontClass:"font-en", readingLabel:"IPA", vocab:VOCAB_EN, defaultTime:"14:00" },
-  ja: { code:"ja", label:"日本語", sublabel:"Japonés", brand:"日本語", subBase:"Japonés básico", levelLabel:"BÁSICO", ttsLang:"ja-JP", fontClass:"", readingLabel:"ROMAJI", vocab:VOCAB_JA, defaultTime:"20:00" },
+  zh: { code:"zh", label:"中文", sublabel:"Chino", brand:"中文", subBase:"Chino para viajar", levelLabel:"VIAJE", ttsLang:"zh-CN", fontClass:"", readingLabel:"PINYIN", vocab:VOCAB_ZH, defaultTime:"08:00", voicePrefs:["tingting","mei-jia","google 普通话"] },
+  en: { code:"en", label:"English", sublabel:"Inglés", brand:"English", subBase:"Inglés nivel intermedio", levelLabel:"INTERMEDIO", ttsLang:"en-GB", fontClass:"font-en", readingLabel:"IPA", vocab:VOCAB_EN, defaultTime:"14:00", voicePrefs:["daniel","serena","stephanie","arthur","kate","google uk english"] },
+  ja: { code:"ja", label:"日本語", sublabel:"Japonés", brand:"日本語", subBase:"Japonés básico", levelLabel:"BÁSICO", ttsLang:"ja-JP", fontClass:"", readingLabel:"ROMAJI", vocab:VOCAB_JA, defaultTime:"20:00", voicePrefs:["kyoko","otoya","google 日本語"] },
 };
 const LANG_ORDER = ["zh","en","ja"];
 
@@ -715,6 +775,7 @@ function defaultLangState(lang){
     reminderTime: LANGS[lang].defaultTime,
     notifEnabled: true,
     lastNotifiedDate: null,
+    voiceURI: null,
   };
 }
 
@@ -777,7 +838,12 @@ function load(){
     const raw = localStorage.getItem(STORE_KEY);
     if(raw){
       const parsed = JSON.parse(raw);
-      if(parsed.languages && parsed.languages.zh && parsed.languages.en && parsed.languages.ja) return parsed;
+      if(parsed.languages && parsed.languages.zh && parsed.languages.en && parsed.languages.ja){
+        LANG_ORDER.forEach(code=>{
+          if(typeof parsed.languages[code].voiceURI === "undefined") parsed.languages[code].voiceURI = null;
+        });
+        return parsed;
+      }
     }
     const migrated = migrate();
     if(migrated) return migrated;
@@ -851,18 +917,257 @@ function refreshQueue(){ sessionQueue = buildQueue(state.activeLanguage); nextCa
 function nextCard(){ flipped = false; currentCard = sessionQueue.length ? sessionQueue[0] : null; renderStudy(); renderStats(); }
 
 /* ============================================================
-   TTS
+   TTS — selección real de voz (no solo el código de idioma)
    ============================================================ */
-function speak(text, langCode){
+let voicesCache = [];
+let voicesReadyPromise = null;
+
+function loadVoices(){
+  if(voicesReadyPromise) return voicesReadyPromise;
+  voicesReadyPromise = new Promise(resolve=>{
+    const existing = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    if(existing.length){ voicesCache = existing; resolve(existing); return; }
+    if(!window.speechSynthesis){ resolve([]); return; }
+    window.speechSynthesis.onvoiceschanged = () => {
+      voicesCache = window.speechSynthesis.getVoices();
+      resolve(voicesCache);
+    };
+    // algunos navegadores nunca disparan el evento si ya estaban listas: reintento corto
+    setTimeout(()=>{
+      const v = window.speechSynthesis.getVoices();
+      if(v.length){ voicesCache = v; resolve(v); }
+    }, 300);
+  });
+  return voicesReadyPromise;
+}
+
+function voicesForLangPrefix(prefix2){
+  return voicesCache.filter(v => v.lang && v.lang.toLowerCase().startsWith(prefix2.toLowerCase()));
+}
+
+function pickBestVoice(langCode){
+  const L = LANGS[langCode];
+  const region = voicesCache.filter(v => v.lang && v.lang.toLowerCase() === L.ttsLang.toLowerCase());
+  const broad = voicesForLangPrefix(langCode);
+  const pool = region.length ? region : broad;
+  if(!pool.length) return null;
+  const premium = pool.find(v => /enhanced|premium|neural/i.test(v.name));
+  if(premium) return premium;
+  for(const name of L.voicePrefs){
+    const match = pool.find(v => v.name.toLowerCase().includes(name));
+    if(match) return match;
+  }
+  return pool[0];
+}
+
+function resolveVoice(langCode){
+  const ls = state.languages[langCode];
+  if(ls.voiceURI){
+    const chosen = voicesCache.find(v => v.voiceURI === ls.voiceURI);
+    if(chosen) return chosen;
+  }
+  const best = pickBestVoice(langCode);
+  if(best && !ls.voiceURI){ ls.voiceURI = best.voiceURI; save(); }
+  return best;
+}
+
+async function speak(text, langCode, opts){
+  opts = opts || {};
   if(!("speechSynthesis" in window)) return;
   try{
+    await loadVoices();
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = LANGS[langCode].ttsLang;
-    u.rate = 0.85; u.pitch = 1;
+    const voice = resolveVoice(langCode);
+    if(voice){ u.voice = voice; u.lang = voice.lang; }
+    else{ u.lang = LANGS[langCode].ttsLang; }
+    u.rate = opts.rate || 0.85; u.pitch = 1;
+    if(opts.onEnd) u.onend = opts.onEnd;
     window.speechSynthesis.speak(u);
   }catch(e){ console.error("No se pudo reproducir el audio.", e); }
 }
+
+/* ============================================================
+   SHADOWING — grabar la propia voz y compararla con el audio nativo
+   No persiste nada: las grabaciones viven solo en memoria de la sesión.
+   ============================================================ */
+let shadowIndex = 0;
+let shadowSpeed = "normal";
+let mediaStream = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordedBlobURL = null;
+let recordingTimerInterval = null;
+let isRecording = false;
+
+function getSupportedMimeType(){
+  const candidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+  for(const c of candidates){
+    if(window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c)) return c;
+  }
+  return "";
+}
+
+function showMicError(msg){
+  const el = document.getElementById("micCompatBanner");
+  el.style.display = "block";
+  el.textContent = msg;
+}
+
+function renderMicCompatBanner(){
+  const el = document.getElementById("micCompatBanner");
+  if(!isSecureCtx){
+    el.style.display = "block";
+    el.textContent = "Grabar audio también requiere HTTPS — mismo motivo que las notificaciones.";
+  } else if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+    el.style.display = "block";
+    el.textContent = "Tu navegador no soporta grabación de audio.";
+  } else {
+    el.style.display = "none";
+  }
+}
+
+async function startRecording(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    showMicError("Tu navegador no soporta grabación de audio.");
+    return false;
+  }
+  try{
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  }catch(e){
+    showMicError("No se pudo acceder al micrófono. Revisá los permisos del sitio en tu navegador.");
+    return false;
+  }
+  recordedChunks = [];
+  const mimeType = getSupportedMimeType();
+  mediaRecorder = mimeType ? new MediaRecorder(mediaStream, { mimeType }) : new MediaRecorder(mediaStream);
+  mediaRecorder.ondataavailable = (e) => { if(e.data.size > 0) recordedChunks.push(e.data); };
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/mp4" });
+    if(recordedBlobURL) URL.revokeObjectURL(recordedBlobURL);
+    recordedBlobURL = URL.createObjectURL(blob);
+    onRecordingReady(recordedBlobURL);
+    mediaStream.getTracks().forEach(t => t.stop());
+    mediaStream = null;
+  };
+  mediaRecorder.start();
+  return true;
+}
+
+function stopRecording(){
+  if(mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+}
+
+function onRecordingReady(url){
+  isRecording = false;
+  if(recordingTimerInterval){ clearInterval(recordingTimerInterval); recordingTimerInterval = null; }
+  const btn = document.getElementById("shadowRecordBtn");
+  btn.textContent = "● Grabar mi voz";
+  const status = document.getElementById("shadowRecordingStatus");
+  status.style.display = "none";
+  status.classList.remove("recording-pulse");
+  document.getElementById("shadowPlaybackArea").style.display = "block";
+  document.getElementById("shadowAudioPlayer").src = url;
+}
+
+function resetShadowPlayback(){
+  if(isRecording) stopRecording();
+  if(recordingTimerInterval){ clearInterval(recordingTimerInterval); recordingTimerInterval = null; }
+  if(recordedBlobURL){ URL.revokeObjectURL(recordedBlobURL); recordedBlobURL = null; }
+  const playbackArea = document.getElementById("shadowPlaybackArea");
+  if(playbackArea) playbackArea.style.display = "none";
+  const player = document.getElementById("shadowAudioPlayer");
+  if(player) player.removeAttribute("src");
+  const btn = document.getElementById("shadowRecordBtn");
+  if(btn) btn.textContent = "● Grabar mi voz";
+  const status = document.getElementById("shadowRecordingStatus");
+  if(status){ status.style.display = "none"; status.classList.remove("recording-pulse"); }
+}
+
+async function beginRecordingFlow(){
+  resetShadowPlayback();
+  const ok = await startRecording();
+  if(!ok) return;
+  isRecording = true;
+  document.getElementById("shadowRecordBtn").textContent = "■ Detener grabación";
+  const status = document.getElementById("shadowRecordingStatus");
+  status.style.display = "block";
+  status.classList.add("recording-pulse");
+  let elapsed = 0;
+  status.textContent = "Grabando… 0s";
+  recordingTimerInterval = setInterval(()=>{
+    elapsed += 1;
+    status.textContent = `Grabando… ${elapsed}s`;
+    if(elapsed >= 15) stopRecording();
+  }, 1000);
+}
+
+function renderShadowCard(){
+  const L = activeLang();
+  if(shadowIndex >= L.vocab.length) shadowIndex = 0;
+  const w = L.vocab[shadowIndex];
+  document.getElementById("shadowIdxLabel").textContent = `Nº ${String(shadowIndex+1).padStart(3,"0")} / ${L.vocab.length}`;
+  document.getElementById("shadowCat").textContent = w.cat;
+  const wordEl = document.getElementById("shadowWord");
+  wordEl.textContent = w.t;
+  wordEl.className = "hanzi " + L.fontClass;
+  document.getElementById("shadowReading").textContent = w.r;
+  document.getElementById("shadowMeaning").textContent = w.es;
+  renderMicCompatBanner();
+}
+
+document.getElementById("shadowPrev").addEventListener("click", ()=>{
+  const L = activeLang();
+  shadowIndex = (shadowIndex - 1 + L.vocab.length) % L.vocab.length;
+  resetShadowPlayback(); renderShadowCard();
+});
+document.getElementById("shadowNext").addEventListener("click", ()=>{
+  const L = activeLang();
+  shadowIndex = (shadowIndex + 1) % L.vocab.length;
+  resetShadowPlayback(); renderShadowCard();
+});
+document.getElementById("shadowShuffle").addEventListener("click", ()=>{
+  const L = activeLang();
+  shadowIndex = Math.floor(Math.random() * L.vocab.length);
+  resetShadowPlayback(); renderShadowCard();
+});
+
+document.querySelectorAll("#speedToggle button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("#speedToggle button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    shadowSpeed = btn.dataset.speed;
+  });
+});
+
+document.getElementById("shadowListen").addEventListener("click", ()=>{
+  const L = activeLang();
+  const w = L.vocab[shadowIndex];
+  speak(w.t, state.activeLanguage, { rate: shadowSpeed === "slow" ? 0.55 : 0.85 });
+});
+
+document.getElementById("shadowRecordBtn").addEventListener("click", async ()=>{
+  if(isRecording){ stopRecording(); return; }
+  await beginRecordingFlow();
+});
+
+document.getElementById("shadowRerecord").addEventListener("click", async ()=>{
+  await beginRecordingFlow();
+});
+
+document.getElementById("shadowCompare").addEventListener("click", ()=>{
+  const L = activeLang();
+  const w = L.vocab[shadowIndex];
+  speak(w.t, state.activeLanguage, {
+    rate: shadowSpeed === "slow" ? 0.55 : 0.85,
+    onEnd: () => {
+      setTimeout(()=>{
+        const p = document.getElementById("shadowAudioPlayer");
+        if(p && p.src) p.play();
+      }, 350);
+    }
+  });
+});
 
 /* ============================================================
    RENDER: selector de idioma + tabs
@@ -892,6 +1197,9 @@ function onLanguageChange(){
   document.getElementById("levelLabel").textContent = L.levelLabel;
   refreshQueue();
   renderList();
+  shadowIndex = 0;
+  resetShadowPlayback();
+  renderShadowCard();
   renderSettings();
 }
 
@@ -1158,7 +1466,7 @@ const newPerDayValue = document.getElementById("newPerDayValue");
 const etaText = document.getElementById("etaText");
 const toggleReadingFront = document.getElementById("toggleReadingFront");
 
-function renderSettings(){
+async function renderSettings(){
   const L = activeLang();
   const ls = activeState();
 
@@ -1168,14 +1476,41 @@ function renderSettings(){
   newPerDayValue.textContent = ls.newPerDay;
   toggleReadingFront.checked = ls.showReadingFront;
 
-  ["remindLangLabel","testLangLabel","viewLangLabel","paceLangLabel","voiceLangLabel","resetLangLabel"].forEach(id=>{
+  ["remindLangLabel","testLangLabel","viewLangLabel","paceLangLabel","voiceLangLabel","voiceLangLabel2","resetLangLabel"].forEach(id=>{
     document.getElementById(id).textContent = L.sublabel.toLowerCase();
   });
 
   updateEta();
   updateNotifStatusUI();
   renderCompatBanner();
+  await populateVoiceSelect();
 }
+
+async function populateVoiceSelect(){
+  const L = activeLang();
+  const ls = activeState();
+  await loadVoices();
+  const options = voicesForLangPrefix(L.code);
+  const sel = document.getElementById("voiceSelect");
+
+  if(!options.length){
+    sel.innerHTML = `<option value="">Sin voces de ${L.sublabel.toLowerCase()} en este dispositivo</option>`;
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  if(!ls.voiceURI) resolveVoice(L.code);
+
+  sel.innerHTML = options.map(v=>{
+    const quality = /enhanced|premium|neural/i.test(v.name) ? " ✨" : "";
+    return `<option value="${v.voiceURI}" ${v.voiceURI === ls.voiceURI ? "selected" : ""}>${v.name} — ${v.lang}${quality}</option>`;
+  }).join("");
+}
+
+document.getElementById("voiceSelect").addEventListener("change", (e)=>{
+  activeState().voiceURI = e.target.value;
+  save();
+});
 
 function updateEta(){
   const ls = activeState();
@@ -1226,6 +1561,7 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
     btn.classList.add("active");
     document.getElementById("view-"+btn.dataset.view).classList.add("active");
     if(btn.dataset.view === "list") renderList();
+    if(btn.dataset.view === "shadow") renderShadowCard();
     if(btn.dataset.view === "settings") renderSettings();
   });
 });
@@ -1239,6 +1575,7 @@ document.getElementById("brandSub").textContent = `${activeLang().vocab.length} 
 document.getElementById("levelLabel").textContent = activeLang().levelLabel;
 refreshQueue();
 renderList();
+renderShadowCard();
 renderSettings();
 initServiceWorker();
 </script>
