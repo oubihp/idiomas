@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Idiomas · Beta</title>
+<meta name="theme-color" content="#0B0C10">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
+<style>
+  :root{
+    --bg: #0B0C10;
+    --card: #1B1E24;
+    --card-2: #23262E;
+    --border: rgba(255,255,255,0.08);
+    --text: #F2F3F5;
+    --text-soft: #9BA1AC;
+    --text-faint: #666B75;
+    --accent: #3D8BFF;
+    --accent-soft: rgba(61,139,255,0.16);
+    --accent-dark: #2C6FE0;
+    --danger: #FF6B6B;
+    --danger-soft: rgba(255,107,107,0.14);
+    --warning: #F5A623;
+    --warning-soft: rgba(245,166,35,0.14);
+    --success: #34D399;
+    --success-soft: rgba(52,211,153,0.14);
+    --radius: 18px;
+    --radius-sm: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px; margin:0 auto; padding:24px 18px 90px;}
+
+  header.top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;}
+  .brand-title{font-size:30px; font-weight:800; letter-spacing:-0.3px;}
+  .brand-sub{font-size:13px; color:var(--text-soft); margin-top:4px;}
+  .level-chip{
+    font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    color:var(--accent); background:var(--accent-soft); padding:4px 10px; border-radius:100px;
+  }
+  .progress-num{font-size:13px; color:var(--text-soft); text-align:right; margin-top:8px; font-weight:600;}
+
+  .segmented{display:flex; gap:4px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:4px; margin-bottom:16px;}
+  .segmented button{
+    flex:1; border:none; background:transparent; color:var(--text-soft);
+    padding:10px 6px; border-radius:10px; font-family:var(--font); font-weight:700; font-size:14px;
+    cursor:pointer; transition:background .15s ease, color .15s ease;
+    display:flex; flex-direction:column; align-items:center; gap:1px;
+  }
+  .segmented button .seg-sub{font-size:10px; font-weight:600; letter-spacing:.5px; text-transform:uppercase; opacity:.7;}
+  .segmented button.active{background:var(--accent); color:#fff;}
+  .segmented button.active .seg-sub{opacity:.85;}
+  .segmented button:not(.active):hover{background:var(--card-2);}
+
+  .segmented.tabs{padding:3px; margin-bottom:22px;}
+  .segmented.tabs button{padding:9px 6px; font-size:13px;}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px;}
+  .stat{background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 6px; text-align:center;}
+  .stat .n{font-size:22px; font-weight:800; line-height:1;}
+  .stat .l{font-size:9.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--text-faint); margin-top:6px; display:block; font-weight:600;}
+  .stat.due .n{color:var(--accent);}
+  .stat.mastered .n{color:var(--success);}
+
+  .card-outer{position:relative; margin-bottom:18px;}
+  .flash-card{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    min-height:320px; position:relative; padding:22px 22px 18px; cursor:pointer;
+  }
+  .card-top-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+  .card-top-row .idx-label{font-size:12px; color:var(--text-faint); font-weight:600;}
+  .status-pill{font-size:10.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; padding:4px 10px; border-radius:100px;}
+  .status-pill.new{background:var(--accent-soft); color:var(--accent);}
+  .status-pill.review{background:var(--card-2); color:var(--text-soft);}
+
+  .card-face{min-height:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:12px; padding:10px 4px;}
+  .word-row-main{display:flex; align-items:center; gap:10px;}
+  .hanzi{font-weight:800; font-size:52px; line-height:1.15; letter-spacing:.5px;}
+  .hanzi.font-en{font-size:38px;}
+
+  .reading-front{font-size:16px; font-weight:600; color:var(--text-soft); margin-top:-4px;}
+
+  .category-tag{
+    font-size:10.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    color:var(--accent); background:var(--accent-soft); padding:4px 12px; border-radius:100px;
+  }
+  .flip-hint{font-size:12.5px; color:var(--text-faint); margin-top:2px;}
+  .back-content{display:none;}
+  .back-content.show{display:flex;}
+  .reading-label{font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-faint); margin-bottom:-6px;}
+  .pinyin{font-size:20px; font-weight:600; color:var(--text-soft);}
+  .meaning{font-size:25px; font-weight:800;}
+  .usage{font-size:14px; color:var(--text-soft); max-width:440px; line-height:1.5;}
+  .mnemonic{font-size:13px; color:var(--text-soft); max-width:460px; line-height:1.55; background:var(--card-2); border-radius:var(--radius-sm); padding:12px 14px; text-align:left;}
+  .mnemonic-label{display:block; font-size:9.5px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); margin-bottom:5px; text-align:center;}
+
+  .speak-btn{
+    width:36px; height:36px; border-radius:100px; border:none; background:var(--card-2);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .speak-btn:hover{background:var(--accent);}
+  .speak-btn:active{transform:scale(0.92);}
+  .speak-btn svg{stroke:var(--text-soft); transition:stroke .15s ease;}
+  .speak-btn:hover svg{stroke:#fff;}
+  .speak-btn.small{width:30px; height:30px;}
+
+  .burst{
+    position:absolute; top:16px; right:16px; width:52px; height:52px; opacity:0; transform:scale(0.4);
+    pointer-events:none;
+  }
+  .burst.fire{animation:burstPop .55s cubic-bezier(.2,1.4,.4,1) forwards;}
+  @keyframes burstPop{
+    0%{opacity:0; transform:scale(0.3);}
+    45%{opacity:1; transform:scale(1.15);}
+    70%{opacity:1; transform:scale(0.95);}
+    100%{opacity:1; transform:scale(1);}
+  }
+  .burst circle{fill:var(--success);}
+  .burst path{stroke:#0B0C10; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round;}
+
+  .grades{display:none; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:16px;}
+  .grades.show{display:grid;}
+  .grades button{
+    padding:13px 4px; border-radius:var(--radius-sm); border:none;
+    font-family:var(--font); font-weight:700; font-size:13px; cursor:pointer;
+    transition:transform .1s ease, filter .15s ease;
+  }
+  .grades button:active{transform:scale(0.96);}
+  .grades button.again{background:var(--danger-soft); color:var(--danger);}
+  .grades button.hard{background:var(--warning-soft); color:var(--warning);}
+  .grades button.good{background:var(--accent-soft); color:var(--accent);}
+  .grades button.easy{background:var(--accent); color:#fff;}
+  .grades button:hover{filter:brightness(1.15);}
+  .grades .k{display:block; font-size:9.5px; opacity:.75; margin-top:2px; font-weight:600;}
+
+  .empty-state{text-align:center; padding:56px 20px;}
+  .empty-state .emoji-big{font-size:38px; margin-bottom:10px;}
+  .empty-state p{color:var(--text-soft); font-size:14px; line-height:1.6;}
+
+  .word-row{
+    display:grid; grid-template-columns:30px 1fr auto auto auto; align-items:center; gap:10px;
+    padding:13px 8px; border-bottom:1px solid var(--border); font-size:14px;
+  }
+  .word-row:last-child{border-bottom:none;}
+  .word-row .idx{font-size:11px; color:var(--text-faint); font-weight:600;}
+  .word-row .hz{font-size:18px; font-weight:700;}
+  .word-row .py-es{color:var(--text-soft); font-size:12px; margin-top:2px;}
+  .badge{font-size:10px; font-weight:700; padding:4px 9px; border-radius:100px; letter-spacing:.3px; white-space:nowrap;}
+  .badge.new{background:var(--card-2); color:var(--text-soft);}
+  .badge.learning{background:var(--warning-soft); color:var(--warning);}
+  .badge.review{background:var(--accent-soft); color:var(--accent);}
+  .badge.mastered{background:var(--success-soft); color:var(--success);}
+  .due-txt{font-size:11px; color:var(--text-faint); text-align:right; min-width:44px; font-weight:600;}
+
+  .list-panel{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:4px 12px;}
+
+  .eyebrow{font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-faint); margin:0 4px 8px;}
+  .settings-card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:6px;}
+  .caption{font-size:12.5px; color:var(--text-soft); margin:8px 4px 22px; line-height:1.5;}
+  .section-gap{margin-bottom:6px;}
+
+  .row-between{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .row-label{font-size:14px; font-weight:600;}
+
+  .switch{position:relative; width:46px; height:26px; flex-shrink:0;}
+  .switch input{opacity:0; width:0; height:0;}
+  .switch .slider{position:absolute; inset:0; background:var(--card-2); border-radius:100px; cursor:pointer; transition:background .15s ease;}
+  .switch .slider::before{content:""; position:absolute; width:20px; height:20px; left:3px; top:3px; background:#fff; border-radius:100px; transition:transform .15s ease;}
+  .switch input:checked + .slider{background:var(--accent);}
+  .switch input:checked + .slider::before{transform:translateX(20px);}
+
+  .stepper{display:flex; align-items:center; gap:14px; background:var(--card-2); border-radius:100px; padding:4px;}
+  .stepper button{
+    width:32px; height:32px; border-radius:100px; border:none; background:var(--bg); color:var(--text);
+    font-size:18px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .stepper button:active{transform:scale(0.9);}
+  .stepper .stepper-value{font-size:16px; font-weight:800; min-width:36px; text-align:center;}
+
+  input[type=time]{
+    font-family:var(--font); font-size:15px; font-weight:600; color:var(--text);
+    padding:9px 12px; border:1px solid var(--border); border-radius:var(--radius-sm);
+    background:var(--card-2); color-scheme:dark;
+  }
+  select{
+    font-family:var(--font); font-size:13px; font-weight:600; color:var(--text);
+    padding:9px 10px; border:1px solid var(--border); border-radius:var(--radius-sm);
+    background:var(--card-2); color-scheme:dark; max-width:190px;
+  }
+  select:disabled{color:var(--text-faint);}
+
+  @keyframes pulseRed{ 0%,100%{opacity:1;} 50%{opacity:.45;} }
+  .recording-pulse{animation:pulseRed 1s ease-in-out infinite;}
+
+  .btn{
+    display:inline-block; padding:12px 20px; border-radius:var(--radius-sm); border:none;
+    background:var(--accent); color:#fff; font-family:var(--font); font-weight:700;
+    font-size:14px; cursor:pointer; text-align:center;
+  }
+  .btn.secondary{background:var(--card-2); color:var(--text);}
+  .btn.danger{background:var(--danger-soft); color:var(--danger);}
+  .btn:active{transform:scale(0.98);}
+  .btn.block{display:block; width:100%;}
+
+  .notif-status{font-size:12.5px; padding:10px 12px; border-radius:var(--radius-sm); margin-bottom:12px; line-height:1.5; font-weight:600;}
+  .notif-status.granted{background:var(--success-soft); color:var(--success);}
+  .notif-status.denied{background:var(--danger-soft); color:var(--danger);}
+  .notif-status.default{background:var(--card-2); color:var(--text-soft);}
+
+  .lang-summary{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;}
+  .lang-summary .item{background:var(--card-2); border-radius:var(--radius-sm); padding:10px 6px; text-align:center;}
+  .lang-summary .item.off{opacity:.4;}
+  .lang-summary .item .lbl{font-size:10px; color:var(--text-faint); font-weight:700; text-transform:uppercase; letter-spacing:.5px;}
+  .lang-summary .item .val{font-size:15px; font-weight:800; margin-top:4px;}
+
+  footer{text-align:center; font-size:11px; color:var(--text-faint); margin-top:36px; font-weight:600; letter-spacing:.3px;}
+
+  @media (max-width:480px){
+    .hanzi{font-size:40px;}
+    .hanzi.font-en{font-size:30px;}
+  }
+
+  [hidden]{display:none !important;}
+  .auth-shell{max-width:440px;margin:0 auto;padding:48px 20px 40px;}
+  .auth-brand{font-size:30px;font-weight:800;letter-spacing:-.6px;margin-bottom:6px;}
+  .auth-kicker{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:1px;margin:0 0 24px;}
+  .auth-shell h1{font-size:26px;margin:0 0 8px;letter-spacing:-.4px;}
+  .auth-shell p{line-height:1.5;color:var(--text-soft);font-size:14px;}
+  .auth-form{display:grid;gap:14px;margin-top:22px;}
+  .auth-field{display:grid;gap:7px;font-size:13px;font-weight:600;}
+  .auth-field input,.auth-field select{width:100%;max-width:none;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--card-2);color:var(--text);font:inherit;font-size:16px;}
+  .auth-link{border:0;background:transparent;color:#93baff;font:inherit;font-size:14px;padding:10px;cursor:pointer;}
+  .auth-message{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;padding:12px;border-radius:12px;background:var(--card-2);margin:12px 0;}
+  .auth-message.error{background:var(--danger-soft);color:var(--danger);}
+  .auth-message.ok{background:var(--success-soft);color:var(--success);}
+  .account-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px;}
+  .account-bar span{font-size:12px;color:var(--text-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .account-bar button{font-size:12px;padding:9px;white-space:nowrap;}
+  .lang-option{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:grid;gap:12px;}
+  .lang-option label{display:flex;align-items:center;gap:12px;font-weight:700;}
+  .lang-option input{width:20px;height:20px;accent-color:var(--accent);}
+  .lang-option select{width:100%;max-width:none;}
+  button:disabled{opacity:.5;cursor:not-allowed;}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #93baff;outline-offset:3px;}
+</style>
+</head>
+<body>
+<main id="accountGate" class="auth-shell">
+  <div class="auth-brand">Idiomas.</div><div class="auth-kicker">BETA · APRENDE A TU RITMO</div>
+  <section id="authLoading"><h1>Preparando tu cuenta</h1><p>Conectando con Supabase…</p></section>
+  <section id="authPanel" hidden>
+    <h1 id="authTitle">Iniciar sesión</h1><p id="authSubtitle">Tu espacio personal de aprendizaje.</p>
+    <form id="authForm" class="auth-form">
+      <label class="auth-field" id="nameField" hidden>Nombre <input id="authName" autocomplete="name" maxlength="80"></label>
+      <label class="auth-field" id="emailField">Correo electrónico <input id="authEmail" type="email" autocomplete="email" required></label>
+      <label class="auth-field" id="passwordField">Contraseña <input id="authPassword" type="password" autocomplete="current-password" required></label>
+      <label class="auth-field" id="confirmField" hidden>Confirma tu contraseña <input id="authConfirm" type="password" autocomplete="new-password"></label>
+      <button class="btn block" type="submit" id="authSubmit">Iniciar sesión</button>
+    </form>
+    <div id="authLinks" style="display:flex;flex-wrap:wrap;justify-content:center;margin-top:10px;">
+      <button class="auth-link" id="authSwitch" type="button">Crear cuenta</button>
+      <button class="auth-link" id="authForgot" type="button">Olvidé mi contraseña</button>
+    </div>
+  </section>
+  <section id="onboardPanel" hidden>
+    <h1 id="onboardTitle">¿Qué idiomas quieres aprender?</h1>
+    <p>Elige uno o varios. Puedes modificar tu selección sin perder las tarjetas guardadas en este dispositivo.</p>
+    <form id="onboardForm" class="auth-form">
+      <div id="onboardLanguages" style="display:grid;gap:10px;"></div>
+      <label class="auth-field">Meta diaria (minutos)<select id="onboardGoal"><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="20">20 minutos</option><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60">60 minutos</option></select></label>
+      <button class="btn block" type="submit" id="onboardSave">Guardar y estudiar</button>
+      <button class="btn secondary block" type="button" id="onboardCancel" hidden>Cancelar</button>
+    </form>
+    <p>El nivel y la meta se guardan en tu cuenta. Por ahora usamos el vocabulario original, sin filtrarlo por nivel.</p>
+  </section>
+  <div id="accountMessage" class="auth-message" role="status" aria-live="polite" hidden></div>
+  <button class="btn secondary block" id="gateLogout" hidden type="button">Cerrar sesión</button>
+  <button class="btn secondary block" id="gateRetry" hidden type="button">Reintentar conexión</button>
+</main>
+<div class="wrap" id="learningApp" hidden>
+  <div class="account-bar"><span id="accountLabel"></span><button class="btn secondary" id="editLanguages">Mis idiomas</button><button class="btn secondary" id="appLogout">Salir</button></div>
+  <p class="caption" style="margin:0 0 16px;">Versión beta · Tus tarjetas de esta prueba se guardan localmente por cuenta. La sincronización y las notificaciones push se incorporarán después.</p>
+
+  <header class="top">
+    <div>
+      <div class="brand-title" id="brandText">中文</div>
+      <div class="brand-sub" id="brandSub">50 palabras · Chino para viajar</div>
+    </div>
+    <div style="text-align:right;">
+      <span class="level-chip" id="levelLabel">VIAJE</span>
+      <div class="progress-num" id="progressFraction">0 / 50</div>
+    </div>
+  </header>
+
+  <div class="segmented" id="langSwitch"></div>
+
+  <div class="segmented tabs" id="tabSwitch">
+    <button class="tab-btn active" data-view="study">Estudiar</button>
+    <button class="tab-btn" data-view="list">Palabras</button>
+    <button class="tab-btn" data-view="shadow">Hablar</button>
+    <button class="tab-btn" data-view="settings">Ajustes</button>
+  </div>
+
+  <section id="view-study" class="view active">
+    <div class="stats">
+      <div class="stat due"><span class="n" id="statDue">0</span><span class="l">Para hoy</span></div>
+      <div class="stat"><span class="n" id="statNew">0</span><span class="l">Nuevas hoy</span></div>
+      <div class="stat"><span class="n" id="statLearning">0</span><span class="l">En proceso</span></div>
+      <div class="stat mastered"><span class="n" id="statMastered">0</span><span class="l">Dominadas</span></div>
+    </div>
+    <div id="studyArea"></div>
+  </section>
+
+  <section id="view-list" class="view">
+    <div class="list-panel"><div id="wordList"></div></div>
+  </section>
+
+  <section id="view-shadow" class="view">
+    <div class="flash-card" style="cursor:default;">
+      <div class="card-top-row">
+        <span class="idx-label" id="shadowIdxLabel">Nº 001 / 50</span>
+        <div style="display:flex; gap:6px;">
+          <button class="speak-btn small" id="shadowPrev" title="Anterior">‹</button>
+          <button class="speak-btn small" id="shadowShuffle" title="Aleatoria">🔀</button>
+          <button class="speak-btn small" id="shadowNext" title="Siguiente">›</button>
+        </div>
+      </div>
+      <div class="card-face" style="gap:12px;">
+        <span class="category-tag" id="shadowCat">saludo</span>
+        <div class="hanzi" id="shadowWord">你好</div>
+        <div class="reading-front" id="shadowReading">nǐ hǎo</div>
+        <div class="meaning" id="shadowMeaning" style="font-size:20px;">Hola</div>
+      </div>
+    </div>
+
+    <div class="settings-card" style="margin-top:14px;">
+      <div class="row-between" style="margin-bottom:14px;">
+        <span class="row-label">Velocidad</span>
+        <div class="segmented" style="margin:0; width:170px;" id="speedToggle">
+          <button data-speed="normal" class="active">Normal</button>
+          <button data-speed="slow">Lento</button>
+        </div>
+      </div>
+      <button class="btn secondary block" id="shadowListen" style="margin-bottom:10px;">🔊 Escuchar original</button>
+      <button class="btn block" id="shadowRecordBtn">● Grabar mi voz</button>
+      <div id="shadowRecordingStatus" class="notif-status danger" style="display:none; text-align:center; background:var(--danger-soft); color:var(--danger); margin-top:10px; margin-bottom:0;"></div>
+
+      <div id="shadowPlaybackArea" style="display:none; margin-top:16px;">
+        <div class="row-between" style="margin-bottom:10px;">
+          <span class="row-label">Tu grabación</span>
+          <span style="font-size:11.5px; color:var(--text-faint);">no se guarda al salir</span>
+        </div>
+        <audio id="shadowAudioPlayer" controls style="width:100%; margin-bottom:10px;"></audio>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn secondary" id="shadowCompare">Comparar</button>
+          <button class="btn secondary" id="shadowRerecord">Grabar de nuevo</button>
+        </div>
+      </div>
+    </div>
+    <div id="micCompatBanner" class="notif-status denied" style="display:none; margin-top:14px;"></div>
+    <p class="caption">Shadowing: escuchá la palabra y repetila en simultáneo, calcando ritmo y entonación — no la memoria, sino el sonido. Compará tu grabación con el original las veces que quieras.</p>
+  </section>
+
+  <section id="view-settings" class="view">
+
+    <div class="section-gap" hidden>
+      <div class="eyebrow">Notificaciones</div>
+      <div class="settings-card">
+        <div class="lang-summary" id="langSummary"></div>
+        <div id="compatBanner" class="notif-status denied" style="display:none;"></div>
+        <div id="notifStatus" class="notif-status default">Comprobando permiso…</div>
+        <button class="btn block" id="btnEnableNotif">Activar notificaciones</button>
+      </div>
+      <p class="caption">El permiso es único para toda la app. Cada idioma abajo tiene su propio horario y se puede apagar sin afectar a los otros.</p>
+    </div>
+
+    <div class="section-gap" hidden>
+      <div class="eyebrow">Recordatorio — <span id="remindLangLabel">chino</span></div>
+      <div class="settings-card">
+        <div class="row-between">
+          <span class="row-label">Activar para este idioma</span>
+          <label class="switch"><input type="checkbox" id="langNotifToggle"><span class="slider"></span></label>
+        </div>
+        <div class="row-between" style="margin-top:14px;">
+          <span class="row-label">Hora del aviso</span>
+          <input type="time" id="langReminderTime" value="08:00">
+        </div>
+      </div>
+      <p class="caption">A esa hora, si hay tarjetas pendientes de este idioma, llega una notificación puntual — no de los otros dos.</p>
+      <button class="btn secondary block" id="btnTestNotif" style="margin-top:-8px; margin-bottom:22px;">Probar notificación de <span id="testLangLabel">chino</span></button>
+    </div>
+
+    <div class="section-gap">
+      <div class="eyebrow">Vista de la tarjeta — <span id="viewLangLabel">chino</span></div>
+      <div class="settings-card">
+        <div class="row-between">
+          <span class="row-label">Mostrar pronunciación en el frente</span>
+          <label class="switch"><input type="checkbox" id="toggleReadingFront"><span class="slider"></span></label>
+        </div>
+      </div>
+      <p class="caption">Con esto activado ves la lectura apenas aparece la tarjeta. El significado se sigue ocultando hasta que la volteás.</p>
+    </div>
+
+    <div class="section-gap">
+      <div class="eyebrow">Ritmo de tarjetas nuevas — <span id="paceLangLabel">chino</span></div>
+      <div class="settings-card">
+        <div class="row-between">
+          <span class="row-label">Nuevas por día</span>
+          <div class="stepper">
+            <button id="stepMinus">−</button>
+            <span class="stepper-value" id="newPerDayValue">8</span>
+            <button id="stepPlus">+</button>
+          </div>
+        </div>
+      </div>
+      <p class="caption" id="etaText">—</p>
+    </div>
+
+    <div class="section-gap">
+      <div class="eyebrow">Pronunciación — <span id="voiceLangLabel2">chino</span></div>
+      <div class="settings-card">
+        <div class="row-between" style="margin-bottom:12px;">
+          <span class="row-label">Voz</span>
+          <select id="voiceSelect"></select>
+        </div>
+        <button class="btn secondary block" id="btnTestVoice">Probar voz de <span id="voiceLangLabel">chino</span></button>
+      </div>
+      <p class="caption" id="voiceCaption">Usa las voces instaladas en tu dispositivo. Si no aparece ninguna que suene natural, revisá Ajustes del iPhone → Accesibilidad → Contenido hablado → Voces, y descargá una voz "Mejorada" o "Premium" del idioma — las que vienen por defecto suenan más robóticas.</p>
+    </div>
+
+    <div class="section-gap">
+      <div class="eyebrow">Progreso — <span id="resetLangLabel">chino</span></div>
+      <div class="settings-card">
+        <button class="btn danger block" id="btnReset">Reiniciar progreso de este idioma</button>
+      </div>
+      <p class="caption">Borra el historial de repaso de este idioma únicamente. Los otros dos no se tocan.</p>
+    </div>
+
+  </section>
+
+  <footer>SM-2 · Repetición espaciada</footer>
+</div>
+
+<script>
+/* ============================================================
+   ICONO DE BOCINA
+   ============================================================ */
+function speakerSVG(){
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="3 9 3 15 8 15 13 20 13 4 8 9 3 9"></polygon>
+    <path d="M16 8a5 5 0 0 1 0 8"></path>
+    <path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+  </svg>`;
+}
+
+/* ============================================================
+   VOCABULARIO — CHINO (50, viaje, con mnemotecnia)
+   ============================================================ */
+const VOCAB_ZH = [
+{t:"你好", r:"nǐ hǎo", es:"Hola", cat:"saludo", use:"Saludo universal, úsalo con cualquiera.", mn:"好 = 女 (mujer) + 子 (niño): una madre con su hijo simboliza 'bueno'."},
+{t:"谢谢", r:"xièxie", es:"Gracias", cat:"cortesía", use:"Agradece cualquier ayuda o servicio.", mn:"谢 lleva 讠 (hablar) a la izquierda: agradecer es un acto que se dice en voz alta."},
+{t:"不客气", r:"bú kèqi", es:"De nada", cat:"cortesía", use:"Respuesta típica cuando te dan las gracias.", mn:"客 = 宀 (techo) + 各: un huésped bajo un techo ajeno. Literalmente 'sin actitud de huésped'."},
+{t:"再见", r:"zàijiàn", es:"Adiós", cat:"saludo", use:"Para despedirte al salir de un lugar.", mn:"见 parece un ojo grande sobre dos piernas: 'ver' — 再见 es literalmente 'volver a ver'."},
+{t:"对不起", r:"duìbuqǐ", es:"Perdón / lo siento", cat:"cortesía", use:"Disculpa formal: chocar a alguien, interrumpir.", mn:"起 combina 走 (caminar) y 己 (uno mismo): 'no poder estar a tu altura' es la idea detrás de esta disculpa."},
+{t:"没关系", r:"méi guānxi", es:"No pasa nada", cat:"cortesía", use:"Le resta importancia a una disculpa.", mn:"关 dibuja una puerta con una barra atravesada: 'sin conexión' = no importa."},
+{t:"请", r:"qǐng", es:"Por favor", cat:"cortesía", use:"Antes de un verbo, lo vuelve más cortés.", mn:"请 lleva 讠 (hablar) a la izquierda: pedir algo cortésmente es 'una palabra fresca'."},
+{t:"是", r:"shì", es:"Sí, es", cat:"básico", use:"Confirma algo: 'sí, correcto'.", mn:"是 combina 日 (sol) arriba y 'recto' abajo: claro como el sol = 'sí, es'."},
+{t:"不是", r:"bú shì", es:"No es", cat:"básico", use:"Niega o corrige algo.", mn:"不 es una raíz simple que niega cualquier palabra siguiente — memorízala como una flecha bloqueada."},
+{t:"我", r:"wǒ", es:"Yo", cat:"básico", use:"Pronombre básico, sujeto de casi toda frase.", mn:"我 viene de un pictograma antiguo de un arma dentada, que con el tiempo pasó a significar 'yo'."},
+{t:"你", r:"nǐ", es:"Tú", cat:"básico", use:"Para dirigirte directamente a alguien.", mn:"你 lleva 亻 (persona) a la izquierda: cualquier carácter con este radical se refiere a personas."},
+{t:"多少钱", r:"duōshao qián", es:"¿Cuánto cuesta?", cat:"compras", use:"La pregunta más útil en cualquier tienda.", mn:"钱 combina 钅 (metal) y 戋 (pequeño): monedas pequeñas de metal = dinero."},
+{t:"太贵了", r:"tài guì le", es:"Es muy caro", cat:"compras", use:"Para negociar precio con una sonrisa.", mn:"贵 contiene 贝 (concha, el radical de dinero/valor) en la base."},
+{t:"便宜一点", r:"piányi yìdiǎn", es:"Un poco más barato", cat:"compras", use:"Pide un descuento amable en mercados.", mn:"便 y 宜 comparten elementos de 'adecuado/hogar': lo barato es lo que conviene."},
+{t:"我要", r:"wǒ yào", es:"Quiero", cat:"compras", use:"Antes de pedir cualquier cosa: comida, boleto, objeto.", mn:"要 originalmente dibuja una cintura con las manos en la cadera — con el tiempo pasó a significar 'querer'."},
+{t:"这个", r:"zhège", es:"Esto", cat:"básico", use:"Señala lo que quieres sin saber su nombre.", mn:"这 lleva el radical 辶 (caminar/movimiento): señala algo hacia lo que te acercás."},
+{t:"那个", r:"nàge", es:"Eso", cat:"básico", use:"Señala algo más lejos de ti.", mn:"那 se memoriza junto a 这 (esto) como su opuesto: 'eso, allá'."},
+{t:"在哪里", r:"zài nǎlǐ", es:"¿Dónde está?", cat:"direcciones", use:"Pregunta ubicación de casi cualquier lugar.", mn:"哪 es 那 (allá) con 口 (boca) al lado: preguntar en voz alta '¿cuál lugar?'."},
+{t:"洗手间", r:"xǐshǒujiān", es:"Baño", cat:"lugares", use:"La palabra más buscada en cualquier viaje.", mn:"洗手 es literalmente 'lavar (氵 agua) las manos (手)' — el baño es el 'cuarto de lavarse las manos'."},
+{t:"机场", r:"jīchǎng", es:"Aeropuerto", cat:"lugares", use:"Para taxis, letreros y mostradores.", mn:"场 lleva 土 (tierra) a la izquierda: este radical suele marcar lugares abiertos o terrenos."},
+{t:"火车站", r:"huǒchēzhàn", es:"Estación de tren", cat:"lugares", use:"Clave si viajas entre ciudades en tren.", mn:"火车 es literalmente 'carro (车) de fuego (火)' — así se nombró el tren al llegar a China."},
+{t:"酒店", r:"jiǔdiàn", es:"Hotel", cat:"lugares", use:"Para taxis y direcciones de tu alojamiento.", mn:"店 lleva 广 (techo inclinado) arriba: este radical suele marcar un establecimiento."},
+{t:"出租车", r:"chūzūchē", es:"Taxi", cat:"transporte", use:"Pide o busca un taxi.", mn:"出 dibuja algo saliendo de un límite: un taxi es un 'carro de alquiler que sale' a buscarte."},
+{t:"地铁", r:"dìtiě", es:"Metro", cat:"transporte", use:"El transporte más práctico en ciudades grandes.", mn:"地铁 es literalmente 'camino (地) de hierro (铁, 钅 metal)' bajo tierra."},
+{t:"护照", r:"hùzhào", es:"Pasaporte", cat:"viaje", use:"Te lo pedirán en aduana y hoteles.", mn:"护 lleva 扌 (mano) a la izquierda: proteger implica una acción con las manos."},
+{t:"签证", r:"qiānzhèng", es:"Visa", cat:"viaje", use:"Documento de entrada, revisa el tuyo antes de viajar.", mn:"证 lleva 讠 (hablar/palabra): un documento que 'certifica' algo oficialmente."},
+{t:"行李", r:"xíngli", es:"Equipaje", cat:"viaje", use:"Para reclamos de equipaje o mozos.", mn:"行 dibuja un cruce de caminos: la idea de moverse — tu equipaje es lo que llevás en el camino."},
+{t:"帮助", r:"bāngzhù", es:"Ayuda", cat:"emergencia", use:"Pide asistencia cuando algo no sale bien.", mn:"助 lleva 力 (fuerza) a la derecha: ayudar es sumar fuerza a la de otro."},
+{t:"救命", r:"jiùmìng", es:"¡Socorro!", cat:"emergencia", use:"Solo para emergencias reales.", mn:"救 lleva 攴 (acción) a la derecha: rescatar requiere actuar rápido para salvar una vida (命)."},
+{t:"医院", r:"yīyuàn", es:"Hospital", cat:"emergencia", use:"Si necesitas atención médica urgente.", mn:"院 lleva 阝 (recinto/edificio) a la izquierda: este radical suele marcar instituciones."},
+{t:"我不懂", r:"wǒ bù dǒng", es:"No entiendo", cat:"comunicación", use:"Avisa que no entendiste algo.", mn:"懂 lleva 忄 (corazón/mente) a la izquierda: entender ocurre 'en la mente'."},
+{t:"你会说英语吗", r:"nǐ huì shuō Yīngyǔ ma", es:"¿Hablas inglés?", cat:"comunicación", use:"Pregunta si puedes cambiar de idioma.", mn:"说 y 语 comparten 讠 (hablar): este radical marca todo lo relacionado con el habla."},
+{t:"慢一点", r:"màn yìdiǎn", es:"Más despacio", cat:"comunicación", use:"Pide que te hablen más despacio.", mn:"慢 lleva 忄 (corazón/mente): la lentitud aquí se siente como un estado interno."},
+{t:"再说一次", r:"zài shuō yí cì", es:"Dilo otra vez", cat:"comunicación", use:"Pide que repitan lo que dijeron.", mn:"再 se parece a algo apilándose dos veces: la idea de repetir."},
+{t:"水", r:"shuǐ", es:"Agua", cat:"comida", use:"Pide agua en cualquier restaurante.", mn:"水 es un pictograma directo: las líneas imitan el curso de una corriente de agua."},
+{t:"米饭", r:"mǐfàn", es:"Arroz", cat:"comida", use:"El acompañante clásico de casi toda comida.", mn:"米 dibuja granos de arroz separados por una línea central — un pictograma bastante literal."},
+{t:"菜单", r:"càidān", es:"Menú", cat:"comida", use:"Pide la carta al sentarte.", mn:"菜 lleva 艹 (planta) arriba: este radical se relaciona con vegetales."},
+{t:"买单", r:"mǎidān", es:"La cuenta, por favor", cat:"comida", use:"Pide la cuenta al terminar de comer.", mn:"买 históricamente contenía 贝 (dinero): comprar siempre involucra dinero."},
+{t:"好吃", r:"hǎochī", es:"Delicioso", cat:"comida", use:"Elogia la comida, siempre bien recibido.", mn:"吃 lleva 口 (boca) a la izquierda: este radical marca acciones de la boca."},
+{t:"不辣", r:"bú là", es:"No picante", cat:"comida", use:"Aclara que no quieres picante.", mn:"辣 contiene 辛, el radical de sabores intensos o amargos."},
+{t:"一", r:"yī", es:"Uno", cat:"números", use:"Base de todo conteo y precios.", mn:"一 es literalmente una línea: el número más simple posible de dibujar."},
+{t:"二", r:"èr", es:"Dos", cat:"números", use:"Segundo número, útil para cantidades.", mn:"二 son dos líneas apiladas, tan directo como 一 pero duplicado."},
+{t:"三", r:"sān", es:"Tres", cat:"números", use:"Tercer número básico.", mn:"三 sigue el patrón: una línea más que 二."},
+{t:"十", r:"shí", es:"Diez", cat:"números", use:"Base para decenas: 20 = 二十.", mn:"十 es una cruz: dos líneas cruzándose forman el diez."},
+{t:"百", r:"bǎi", es:"Cien", cat:"números", use:"Útil para precios más grandes.", mn:"百 se construye sobre 白 (blanco) con una línea arriba."},
+{t:"今天", r:"jīntiān", es:"Hoy", cat:"tiempo", use:"Para hablar de planes inmediatos.", mn:"天 es 大 (grande, persona con brazos abiertos) con una línea arriba: el cielo, y por extensión 'día'."},
+{t:"明天", r:"míngtiān", es:"Mañana", cat:"tiempo", use:"Para reservas y planes a futuro.", mn:"明 combina 日 (sol) y 月 (luna): juntos iluminan — 'claro/brillante', y también 'mañana'."},
+{t:"几点", r:"jǐ diǎn", es:"¿Qué hora es?", cat:"tiempo", use:"Pregunta la hora.", mn:"点 lleva 灬 (fuego) en la base: 'un punto de luz', de ahí también se usa para las horas."},
+{t:"左边", r:"zuǒbiān", es:"Izquierda", cat:"direcciones", use:"Indicación de dirección: izquierda.", mn:"左 se parece a una mano sosteniendo una herramienta del lado izquierdo."},
+{t:"右边", r:"yòubiān", es:"Derecha", cat:"direcciones", use:"Indicación de dirección: derecha.", mn:"右 combina una mano con 口 (boca): la derecha se asociaba con comer y hablar."},
+];
+
+/* ============================================================
+   VOCABULARIO — INGLÉS (100, nivel intermedio)
+   ============================================================ */
+const VOCAB_EN = [
+{t:"However", r:"/haʊˈɛvər/", es:"Sin embargo", cat:"conectores", use:"Contrasta una idea con la anterior, más formal que 'but'."},
+{t:"Although", r:"/ɔːlˈðoʊ/", es:"Aunque", cat:"conectores", use:"Introduce una idea que contradice lo que sigue."},
+{t:"Because of", r:"/bɪˈkɔːz əv/", es:"Debido a", cat:"conectores", use:"Antes de un sustantivo, no de una oración completa."},
+{t:"Despite", r:"/dɪˈspaɪt/", es:"A pesar de", cat:"conectores", use:"Va seguido de sustantivo o gerundio, no de 'that'."},
+{t:"Therefore", r:"/ˈðɛrfɔːr/", es:"Por lo tanto", cat:"conectores", use:"Conecta una causa con su consecuencia, tono formal."},
+{t:"Moreover", r:"/mɔːrˈoʊvər/", es:"Es más / además", cat:"conectores", use:"Agrega un argumento adicional, común en textos formales."},
+{t:"Meanwhile", r:"/ˈmiːnwaɪl/", es:"Mientras tanto", cat:"conectores", use:"Conecta dos acciones que pasan al mismo tiempo."},
+{t:"Instead", r:"/ɪnˈstɛd/", es:"En cambio", cat:"conectores", use:"Reemplaza una opción por otra."},
+{t:"Unless", r:"/ənˈlɛs/", es:"A menos que", cat:"conectores", use:"Introduce la única condición que cambia el resultado."},
+{t:"Otherwise", r:"/ˈʌðərwaɪz/", es:"De lo contrario", cat:"conectores", use:"Advierte la consecuencia si algo no se cumple."},
+{t:"Give up", r:"/ɡɪv ʌp/", es:"Rendirse", cat:"phrasal verbs", use:"Dejar de intentar algo."},
+{t:"Look forward to", r:"/lʊk ˈfɔːrwərd tuː/", es:"Tener ganas de", cat:"phrasal verbs", use:"Va seguido de sustantivo o -ing, no infinitivo."},
+{t:"Find out", r:"/faɪnd aʊt/", es:"Descubrir", cat:"phrasal verbs", use:"Obtener información que no tenías."},
+{t:"Get along", r:"/ɡɛt əˈlɔːŋ/", es:"Llevarse bien", cat:"phrasal verbs", use:"Describe una buena relación con alguien."},
+{t:"Come up with", r:"/kʌm ʌp wɪð/", es:"Se te ocurre", cat:"phrasal verbs", use:"Generar una idea o solución."},
+{t:"Deal with", r:"/diːl wɪð/", es:"Lidiar con", cat:"phrasal verbs", use:"Manejar un problema o situación difícil."},
+{t:"Run out of", r:"/rʌn aʊt əv/", es:"Quedarse sin", cat:"phrasal verbs", use:"Se te acaba algo que tenías."},
+{t:"Put off", r:"/pʊt ɔːf/", es:"Posponer", cat:"phrasal verbs", use:"Dejar algo para después."},
+{t:"Turn down", r:"/tɜːrn daʊn/", es:"Rechazar", cat:"phrasal verbs", use:"Decir que no a una oferta o invitación."},
+{t:"Figure out", r:"/ˈfɪɡjər aʊt/", es:"Resolver / entender", cat:"phrasal verbs", use:"Llegar a entender algo después de pensarlo."},
+{t:"Get over", r:"/ɡɛt ˈoʊvər/", es:"Superar", cat:"phrasal verbs", use:"Recuperarse de algo difícil, físico o emocional."},
+{t:"Look after", r:"/lʊk ˈæftər/", es:"Cuidar de", cat:"phrasal verbs", use:"Sinónimo de 'take care of'."},
+{t:"Bring up", r:"/brɪŋ ʌp/", es:"Mencionar / criar", cat:"phrasal verbs", use:"Sacar un tema en conversación, o criar a un hijo."},
+{t:"Take off", r:"/teɪk ɔːf/", es:"Despegar / quitarse", cat:"phrasal verbs", use:"Un avión que despega, o quitarte ropa."},
+{t:"Show up", r:"/ʃoʊ ʌp/", es:"Aparecer", cat:"phrasal verbs", use:"Llegar a un lugar, a veces sin avisar."},
+{t:"Exhausted", r:"/ɪɡˈzɔːstɪd/", es:"Agotado", cat:"adjetivos", use:"Más fuerte que 'tired', cansancio extremo."},
+{t:"Overwhelmed", r:"/ˌoʊvərˈwɛlmd/", es:"Abrumado", cat:"adjetivos", use:"Sentir que algo te supera."},
+{t:"Confident", r:"/ˈkɒnfɪdənt/", es:"Seguro de sí mismo", cat:"adjetivos", use:"Describe a alguien con autoconfianza."},
+{t:"Reliable", r:"/rɪˈlaɪəbl/", es:"Confiable", cat:"adjetivos", use:"Alguien o algo en quien se puede confiar."},
+{t:"Stubborn", r:"/ˈstʌbərn/", es:"Terco", cat:"adjetivos", use:"No cambia de opinión fácilmente."},
+{t:"Ambitious", r:"/æmˈbɪʃəs/", es:"Ambicioso", cat:"adjetivos", use:"Tiene grandes metas y quiere lograrlas."},
+{t:"Anxious", r:"/ˈæŋkʃəs/", es:"Ansioso", cat:"adjetivos", use:"Describe preocupación o nerviosismo."},
+{t:"Grateful", r:"/ˈɡreɪtfəl/", es:"Agradecido", cat:"adjetivos", use:"Sentimiento de gratitud hacia alguien o algo."},
+{t:"Curious", r:"/ˈkjʊriəs/", es:"Curioso", cat:"adjetivos", use:"Con ganas de aprender o saber más."},
+{t:"Flexible", r:"/ˈflɛksəbl/", es:"Flexible", cat:"adjetivos", use:"Se adapta fácilmente a cambios."},
+{t:"Awkward", r:"/ˈɔːkwərd/", es:"Incómodo / torpe", cat:"adjetivos", use:"Una situación social rara o tensa."},
+{t:"Genuine", r:"/ˈdʒɛnjuɪn/", es:"Genuino", cat:"adjetivos", use:"Auténtico, sin fingir."},
+{t:"Reluctant", r:"/rɪˈlʌktənt/", es:"Reacio", cat:"adjetivos", use:"No quiere hacer algo, duda antes de aceptar."},
+{t:"Thoughtful", r:"/ˈθɔːtfəl/", es:"Considerado", cat:"adjetivos", use:"Piensa en los demás antes de actuar."},
+{t:"Consistent", r:"/kənˈsɪstənt/", es:"Constante", cat:"adjetivos", use:"Se mantiene igual con el tiempo."},
+{t:"I think", r:"/aɪ θɪŋk/", es:"Creo que", cat:"opiniones", use:"Introduce una opinión personal, tono neutral."},
+{t:"I guess", r:"/aɪ ɡɛs/", es:"Supongo", cat:"opiniones", use:"Opinión con menos certeza que 'I think'."},
+{t:"Actually", r:"/ˈæktʃuəli/", es:"En realidad", cat:"opiniones", use:"Corrige o aclara algo, muy común en conversación."},
+{t:"Honestly", r:"/ˈɒnɪstli/", es:"Honestamente", cat:"opiniones", use:"Introduce una opinión sincera, a veces directa."},
+{t:"To be honest", r:"/tuː biː ˈɒnɪst/", es:"Para ser honesto", cat:"opiniones", use:"Frase completa para suavizar una opinión franca."},
+{t:"In my opinion", r:"/ɪn maɪ əˈpɪnjən/", es:"En mi opinión", cat:"opiniones", use:"Más formal que 'I think'."},
+{t:"I doubt it", r:"/aɪ daʊt ɪt/", es:"Lo dudo", cat:"opiniones", use:"Expresa que algo probablemente no es cierto."},
+{t:"Definitely", r:"/ˈdɛfɪnətli/", es:"Definitivamente", cat:"opiniones", use:"Refuerza una afirmación con seguridad."},
+{t:"Deadline", r:"/ˈdɛdlaɪn/", es:"Fecha límite", cat:"trabajo", use:"El día en que algo debe estar listo."},
+{t:"Meeting", r:"/ˈmiːtɪŋ/", es:"Reunión", cat:"trabajo", use:"Encuentro de trabajo, formal o informal."},
+{t:"Colleague", r:"/ˈkɒliːɡ/", es:"Colega", cat:"trabajo", use:"Alguien con quien trabajás, no necesariamente amigo."},
+{t:"Promotion", r:"/prəˈmoʊʃən/", es:"Ascenso", cat:"trabajo", use:"Subir de puesto en el trabajo."},
+{t:"Resign", r:"/rɪˈzaɪn/", es:"Renunciar", cat:"trabajo", use:"Dejar un trabajo formalmente."},
+{t:"Salary", r:"/ˈsæləri/", es:"Salario", cat:"trabajo", use:"El pago regular por tu trabajo."},
+{t:"Negotiate", r:"/nɪˈɡoʊʃieɪt/", es:"Negociar", cat:"trabajo", use:"Llegar a un acuerdo, común en trabajo y compras."},
+{t:"Overtime", r:"/ˈoʊvərtaɪm/", es:"Horas extra", cat:"trabajo", use:"Trabajar más de tu horario normal."},
+{t:"Interview", r:"/ˈɪntərvjuː/", es:"Entrevista", cat:"trabajo", use:"Conversación para evaluar si te contratan."},
+{t:"Feedback", r:"/ˈfiːdbæk/", es:"Retroalimentación", cat:"trabajo", use:"Comentarios sobre tu desempeño o trabajo."},
+{t:"Frustrated", r:"/ˈfrʌstreɪtɪd/", es:"Frustrado", cat:"emociones", use:"Molesto porque algo no sale como esperabas."},
+{t:"Relieved", r:"/rɪˈliːvd/", es:"Aliviado", cat:"emociones", use:"Sentir que un problema o preocupación terminó."},
+{t:"Jealous", r:"/ˈdʒɛləs/", es:"Celoso", cat:"emociones", use:"Querer lo que otro tiene."},
+{t:"Embarrassed", r:"/ɪmˈbærəst/", es:"Avergonzado", cat:"emociones", use:"Sentir vergüenza en el momento."},
+{t:"Proud", r:"/praʊd/", es:"Orgulloso", cat:"emociones", use:"Satisfacción por un logro, propio o de otro."},
+{t:"Disappointed", r:"/ˌdɪsəˈpɔɪntɪd/", es:"Decepcionado", cat:"emociones", use:"Algo no cumplió tus expectativas."},
+{t:"Nervous", r:"/ˈnɜːrvəs/", es:"Nervioso", cat:"emociones", use:"Inquietud antes de algo importante."},
+{t:"Motivated", r:"/ˈmoʊtɪveɪtɪd/", es:"Motivado", cat:"emociones", use:"Con energía y ganas de hacer algo."},
+{t:"Break the ice", r:"/breɪk ði aɪs/", es:"Romper el hielo", cat:"modismos", use:"Aliviar la tensión inicial en una conversación."},
+{t:"Piece of cake", r:"/piːs əv keɪk/", es:"Pan comido", cat:"modismos", use:"Algo muy fácil de hacer."},
+{t:"Under the weather", r:"/ˈʌndər ðə ˈwɛðər/", es:"Sentirse mal", cat:"modismos", use:"Estás un poco enfermo, nada grave."},
+{t:"Once in a while", r:"/wʌns ɪn ə waɪl/", es:"De vez en cuando", cat:"modismos", use:"Con poca frecuencia, ocasionalmente."},
+{t:"On the other hand", r:"/ɒn ði ˈʌðər hænd/", es:"Por otro lado", cat:"modismos", use:"Presenta un punto de vista contrario."},
+{t:"Time flies", r:"/taɪm flaɪz/", es:"El tiempo vuela", cat:"modismos", use:"El tiempo pasó más rápido de lo esperado."},
+{t:"Better late than never", r:"/ˈbɛtər leɪt ðæn ˈnɛvər/", es:"Más vale tarde que nunca", cat:"modismos", use:"Aceptás algo tarde, pero llegó."},
+{t:"Hit the books", r:"/hɪt ðə bʊks/", es:"Ponerse a estudiar", cat:"modismos", use:"Empezar a estudiar en serio."},
+{t:"Cost an arm and a leg", r:"/kɒst ən ɑːrm ænd ə lɛɡ/", es:"Costar un ojo de la cara", cat:"modismos", use:"Algo extremadamente caro."},
+{t:"Get out of hand", r:"/ɡɛt aʊt əv hænd/", es:"Salirse de control", cat:"modismos", use:"Una situación deja de ser manejable."},
+{t:"Eventually", r:"/ɪˈvɛntʃuəli/", es:"Finalmente / con el tiempo", cat:"tiempo", use:"Después de un proceso largo, no de inmediato."},
+{t:"Recently", r:"/ˈriːsntli/", es:"Recientemente", cat:"tiempo", use:"Hace poco tiempo."},
+{t:"Rarely", r:"/ˈrɛrli/", es:"Rara vez", cat:"tiempo", use:"Con muy poca frecuencia."},
+{t:"Occasionally", r:"/əˈkeɪʒənəli/", es:"Ocasionalmente", cat:"tiempo", use:"De vez en cuando, un poco más formal."},
+{t:"Nowadays", r:"/ˈnaʊədeɪz/", es:"Hoy en día", cat:"tiempo", use:"Contrasta el presente con el pasado."},
+{t:"Usually", r:"/ˈjuːʒuəli/", es:"Usualmente", cat:"tiempo", use:"Lo que pasa la mayoría de las veces."},
+{t:"So far", r:"/soʊ fɑːr/", es:"Hasta ahora", cat:"tiempo", use:"Desde un punto de inicio hasta el presente."},
+{t:"Lately", r:"/ˈleɪtli/", es:"Últimamente", cat:"tiempo", use:"Similar a 'recently', enfocado en un período reciente."},
+{t:"Several", r:"/ˈsɛvrəl/", es:"Varios", cat:"cantidad", use:"Más de dos o tres, pero no muchos."},
+{t:"Enough", r:"/ɪˈnʌf/", es:"Suficiente", cat:"cantidad", use:"La cantidad necesaria, ni más ni menos."},
+{t:"A couple of", r:"/ə ˈkʌpəl əv/", es:"Un par de", cat:"cantidad", use:"Literalmente dos, o informalmente 'unos pocos'."},
+{t:"Plenty of", r:"/ˈplɛnti əv/", es:"Mucho / de sobra", cat:"cantidad", use:"Cantidad abundante, más que suficiente."},
+{t:"Barely", r:"/ˈbɛrli/", es:"Apenas", cat:"cantidad", use:"Casi no, al límite."},
+{t:"Roughly", r:"/ˈrʌfli/", es:"Aproximadamente", cat:"cantidad", use:"Un número no exacto."},
+{t:"Approximately", r:"/əˈprɒksɪmətli/", es:"Aproximadamente", cat:"cantidad", use:"Más formal que 'roughly'."},
+{t:"Extremely", r:"/ɪkˈstriːmli/", es:"Extremadamente", cat:"cantidad", use:"Intensifica un adjetivo al máximo."},
+{t:"Achieve", r:"/əˈtʃiːv/", es:"Lograr", cat:"verbos", use:"Conseguir algo después de esfuerzo."},
+{t:"Improve", r:"/ɪmˈpruːv/", es:"Mejorar", cat:"verbos", use:"Volver algo mejor de lo que era."},
+{t:"Suggest", r:"/səˈdʒɛst/", es:"Sugerir", cat:"verbos", use:"Proponer una idea sin imponerla."},
+{t:"Avoid", r:"/əˈvɔɪd/", es:"Evitar", cat:"verbos", use:"No hacer algo a propósito."},
+{t:"Manage", r:"/ˈmænɪdʒ/", es:"Lograr / gestionar", cat:"verbos", use:"Conseguir hacer algo difícil, o administrar algo."},
+{t:"Accomplish", r:"/əˈkɒmplɪʃ/", es:"Cumplir / lograr", cat:"verbos", use:"Completar una tarea o meta con éxito."},
+{t:"Realize", r:"/ˈriːəlaɪz/", es:"Darse cuenta", cat:"verbos", use:"Comprender algo que antes no veías."},
+{t:"Consider", r:"/kənˈsɪdər/", es:"Considerar", cat:"verbos", use:"Pensar detenidamente antes de decidir."},
+];
+
+/* ============================================================
+   VOCABULARIO — JAPONÉS (nivel básico, ~172 palabras)
+   ============================================================ */
+const VOCAB_JA = [
+{t:"おはよう", r:"ohayou", es:"Buenos días", cat:"saludo", use:"Versión informal; con ございます es formal."},
+{t:"おはようございます", r:"ohayou gozaimasu", es:"Buenos días (formal)", cat:"saludo", use:"Úsalo con desconocidos o en el trabajo."},
+{t:"こんにちは", r:"konnichiwa", es:"Hola / buenas tardes", cat:"saludo", use:"Saludo estándar durante el día."},
+{t:"こんばんは", r:"konbanwa", es:"Buenas noches (saludo)", cat:"saludo", use:"Se usa al saludar, no al despedirse."},
+{t:"おやすみなさい", r:"oyasumi nasai", es:"Buenas noches (despedida)", cat:"saludo", use:"Antes de ir a dormir."},
+{t:"さようなら", r:"sayounara", es:"Adiós", cat:"saludo", use:"Despedida algo formal — entre amigos se usa menos."},
+{t:"じゃあね", r:"jaa ne", es:"Nos vemos", cat:"saludo", use:"Despedida informal, entre amigos."},
+{t:"ありがとう", r:"arigatou", es:"Gracias", cat:"cortesía", use:"Agradece cualquier ayuda o gesto."},
+{t:"ありがとうございます", r:"arigatou gozaimasu", es:"Gracias (formal)", cat:"cortesía", use:"Versión más cortés, útil con desconocidos."},
+{t:"すみません", r:"sumimasen", es:"Perdón / disculpe", cat:"cortesía", use:"Disculpa y también sirve para llamar la atención de alguien."},
+{t:"ごめんなさい", r:"gomennasai", es:"Lo siento", cat:"cortesía", use:"Disculpa más directa que すみません."},
+{t:"どういたしまして", r:"dou itashimashite", es:"De nada", cat:"cortesía", use:"Respuesta típica cuando te agradecen."},
+{t:"はじめまして", r:"hajimemashite", es:"Mucho gusto", cat:"saludo", use:"Se usa solo la primera vez que conocés a alguien."},
+{t:"よろしくお願いします", r:"yoroshiku onegaishimasu", es:"Un placer / cuento contigo", cat:"cortesía", use:"Cierra una presentación o un pedido de forma cortés."},
+{t:"私", r:"watashi", es:"Yo", cat:"pronombres", use:"Pronombre neutral, el más usado."},
+{t:"あなた", r:"anata", es:"Tú", cat:"pronombres", use:"En la práctica se usa poco — se prefiere el nombre de la persona."},
+{t:"彼", r:"kare", es:"Él", cat:"pronombres", use:"También significa 'novio' según el contexto."},
+{t:"彼女", r:"kanojo", es:"Ella", cat:"pronombres", use:"También significa 'novia' según el contexto."},
+{t:"私たち", r:"watashitachi", es:"Nosotros", cat:"pronombres", use:"Plural de 私."},
+{t:"彼ら", r:"karera", es:"Ellos", cat:"pronombres", use:"Plural para un grupo de personas."},
+{t:"これ", r:"kore", es:"Esto", cat:"pronombres", use:"Señala algo cerca de quien habla."},
+{t:"それ", r:"sore", es:"Eso", cat:"pronombres", use:"Señala algo cerca de la otra persona."},
+{t:"家族", r:"kazoku", es:"Familia", cat:"familia", use:"Tema común en conversaciones informales."},
+{t:"お母さん", r:"okaasan", es:"Mamá", cat:"familia", use:"Forma respetuosa; para la propia madre en casa se usa 母."},
+{t:"お父さん", r:"otousan", es:"Papá", cat:"familia", use:"Forma respetuosa; para el propio padre en casa se usa 父."},
+{t:"兄弟", r:"kyoudai", es:"Hermanos", cat:"familia", use:"Incluye hermanos y hermanas en general."},
+{t:"姉", r:"ane", es:"Hermana mayor", cat:"familia", use:"Se usa para la propia hermana mayor."},
+{t:"妹", r:"imouto", es:"Hermana menor", cat:"familia", use:"Se usa para la propia hermana menor."},
+{t:"兄", r:"ani", es:"Hermano mayor", cat:"familia", use:"Se usa para el propio hermano mayor."},
+{t:"弟", r:"otouto", es:"Hermano menor", cat:"familia", use:"Se usa para el propio hermano menor."},
+{t:"子供", r:"kodomo", es:"Niño / hijo", cat:"familia", use:"Puede referirse a un niño en general o a un hijo."},
+{t:"友達", r:"tomodachi", es:"Amigo", cat:"familia", use:"Para presentar a alguien cercano."},
+{t:"一", r:"ichi", es:"Uno", cat:"números", use:"Primer número, base del conteo."},
+{t:"二", r:"ni", es:"Dos", cat:"números", use:"Segundo número."},
+{t:"三", r:"san", es:"Tres", cat:"números", use:"Tercer número."},
+{t:"四", r:"yon", es:"Cuatro", cat:"números", use:"También se lee し (shi), pero よん es más común hablado."},
+{t:"五", r:"go", es:"Cinco", cat:"números", use:"Quinto número."},
+{t:"六", r:"roku", es:"Seis", cat:"números", use:"Sexto número."},
+{t:"七", r:"nana", es:"Siete", cat:"números", use:"También se lee しち (shichi)."},
+{t:"八", r:"hachi", es:"Ocho", cat:"números", use:"Octavo número."},
+{t:"九", r:"kyuu", es:"Nueve", cat:"números", use:"También se lee く (ku)."},
+{t:"十", r:"juu", es:"Diez", cat:"números", use:"Base para las decenas."},
+{t:"二十", r:"nijuu", es:"Veinte", cat:"números", use:"Literalmente 'dos dieces'."},
+{t:"百", r:"hyaku", es:"Cien", cat:"números", use:"Útil para precios y cantidades."},
+{t:"千", r:"sen", es:"Mil", cat:"números", use:"Base para miles."},
+{t:"万", r:"man", es:"Diez mil", cat:"números", use:"Los números grandes en japonés se agrupan de 10.000 en 10.000, no de 1.000."},
+{t:"月曜日", r:"getsuyoubi", es:"Lunes", cat:"tiempo", use:"Contiene 月 (luna), como en 'Monday'."},
+{t:"火曜日", r:"kayoubi", es:"Martes", cat:"tiempo", use:"Contiene 火 (fuego)."},
+{t:"水曜日", r:"suiyoubi", es:"Miércoles", cat:"tiempo", use:"Contiene 水 (agua)."},
+{t:"木曜日", r:"mokuyoubi", es:"Jueves", cat:"tiempo", use:"Contiene 木 (árbol)."},
+{t:"金曜日", r:"kinyoubi", es:"Viernes", cat:"tiempo", use:"Contiene 金 (oro/dinero) — el día favorito de muchos."},
+{t:"土曜日", r:"doyoubi", es:"Sábado", cat:"tiempo", use:"Contiene 土 (tierra)."},
+{t:"日曜日", r:"nichiyoubi", es:"Domingo", cat:"tiempo", use:"Contiene 日 (sol/día)."},
+{t:"一月", r:"ichigatsu", es:"Enero", cat:"tiempo", use:"Los meses son número + 月, muy regular."},
+{t:"二月", r:"nigatsu", es:"Febrero", cat:"tiempo", use:"Número + 月."},
+{t:"三月", r:"sangatsu", es:"Marzo", cat:"tiempo", use:"Número + 月."},
+{t:"四月", r:"shigatsu", es:"Abril", cat:"tiempo", use:"Aquí 四 se lee し, no よん."},
+{t:"五月", r:"gogatsu", es:"Mayo", cat:"tiempo", use:"Número + 月."},
+{t:"六月", r:"rokugatsu", es:"Junio", cat:"tiempo", use:"Número + 月."},
+{t:"七月", r:"shichigatsu", es:"Julio", cat:"tiempo", use:"Aquí 七 se lee しち."},
+{t:"八月", r:"hachigatsu", es:"Agosto", cat:"tiempo", use:"Número + 月."},
+{t:"九月", r:"kugatsu", es:"Septiembre", cat:"tiempo", use:"Aquí 九 se lee く, no きゅう."},
+{t:"十月", r:"juugatsu", es:"Octubre", cat:"tiempo", use:"Número + 月."},
+{t:"十一月", r:"juuichigatsu", es:"Noviembre", cat:"tiempo", use:"Literalmente 'mes once'."},
+{t:"十二月", r:"juunigatsu", es:"Diciembre", cat:"tiempo", use:"Literalmente 'mes doce'."},
+{t:"今日", r:"kyou", es:"Hoy", cat:"tiempo", use:"Para planes inmediatos."},
+{t:"明日", r:"ashita", es:"Mañana", cat:"tiempo", use:"Para planes a futuro cercano."},
+{t:"昨日", r:"kinou", es:"Ayer", cat:"tiempo", use:"Para hablar de algo que ya pasó."},
+{t:"今", r:"ima", es:"Ahora", cat:"tiempo", use:"El momento presente."},
+{t:"時間", r:"jikan", es:"Tiempo (duración)", cat:"tiempo", use:"Concepto general de tiempo, no la hora exacta."},
+{t:"朝", r:"asa", es:"Mañana (parte del día)", cat:"tiempo", use:"La primera parte del día."},
+{t:"昼", r:"hiru", es:"Mediodía", cat:"tiempo", use:"También significa 'almuerzo' en algunos contextos."},
+{t:"夜", r:"yoru", es:"Noche", cat:"tiempo", use:"La parte final del día."},
+{t:"毎日", r:"mainichi", es:"Todos los días", cat:"tiempo", use:"Frecuencia diaria, muy usado."},
+{t:"週末", r:"shuumatsu", es:"Fin de semana", cat:"tiempo", use:"Sábado y domingo."},
+{t:"家", r:"ie", es:"Casa", cat:"lugares", use:"Tu casa o la de alguien más."},
+{t:"学校", r:"gakkou", es:"Escuela", cat:"lugares", use:"Institución educativa en general."},
+{t:"会社", r:"kaisha", es:"Empresa", cat:"lugares", use:"Lugar de trabajo típico."},
+{t:"駅", r:"eki", es:"Estación (de tren)", cat:"lugares", use:"Punto de referencia común en ciudades japonesas."},
+{t:"病院", r:"byouin", es:"Hospital", cat:"lugares", use:"Para atención médica."},
+{t:"銀行", r:"ginkou", es:"Banco", cat:"lugares", use:"Para trámites de dinero."},
+{t:"郵便局", r:"yuubinkyoku", es:"Oficina de correos", cat:"lugares", use:"Para enviar cartas o paquetes."},
+{t:"図書館", r:"toshokan", es:"Biblioteca", cat:"lugares", use:"Para estudiar o pedir libros prestados."},
+{t:"公園", r:"kouen", es:"Parque", cat:"lugares", use:"Espacio verde público."},
+{t:"店", r:"mise", es:"Tienda", cat:"lugares", use:"Palabra general para cualquier comercio."},
+{t:"レストラン", r:"resutoran", es:"Restaurante", cat:"lugares", use:"Préstamo del inglés, muy usado."},
+{t:"トイレ", r:"toire", es:"Baño", cat:"lugares", use:"La palabra más buscada en cualquier viaje."},
+{t:"ホテル", r:"hoteru", es:"Hotel", cat:"lugares", use:"Préstamo del inglés."},
+{t:"空港", r:"kuukou", es:"Aeropuerto", cat:"lugares", use:"Para taxis, letreros y mostradores."},
+{t:"水", r:"mizu", es:"Agua", cat:"comida", use:"Pedila en cualquier restaurante."},
+{t:"お茶", r:"ocha", es:"Té", cat:"comida", use:"Bebida muy común en Japón, casi siempre disponible."},
+{t:"ご飯", r:"gohan", es:"Arroz / comida", cat:"comida", use:"También significa 'comida' en general, no solo el arroz."},
+{t:"パン", r:"pan", es:"Pan", cat:"comida", use:"Préstamo del portugués, muy antiguo en japonés."},
+{t:"肉", r:"niku", es:"Carne", cat:"comida", use:"Palabra general, se especifica el tipo con un prefijo."},
+{t:"魚", r:"sakana", es:"Pescado", cat:"comida", use:"Muy presente en la dieta japonesa."},
+{t:"野菜", r:"yasai", es:"Verdura", cat:"comida", use:"Palabra general para vegetales."},
+{t:"果物", r:"kudamono", es:"Fruta", cat:"comida", use:"Palabra general para frutas."},
+{t:"卵", r:"tamago", es:"Huevo", cat:"comida", use:"Ingrediente común en muchos platos."},
+{t:"朝ごはん", r:"asagohan", es:"Desayuno", cat:"comida", use:"Literalmente 'comida de la mañana'."},
+{t:"昼ごはん", r:"hirugohan", es:"Almuerzo", cat:"comida", use:"Literalmente 'comida del mediodía'."},
+{t:"晩ごはん", r:"bangohan", es:"Cena", cat:"comida", use:"Literalmente 'comida de la noche'."},
+{t:"美味しい", r:"oishii", es:"Delicioso", cat:"comida", use:"Elogia la comida, siempre bien recibido."},
+{t:"辛い", r:"karai", es:"Picante", cat:"comida", use:"Describe comida picante o salada intensa."},
+{t:"食べる", r:"taberu", es:"Comer", cat:"verbos", use:"Verbo esencial, grupo ichidan."},
+{t:"飲む", r:"nomu", es:"Beber", cat:"verbos", use:"Verbo esencial, grupo godan."},
+{t:"行く", r:"iku", es:"Ir", cat:"verbos", use:"Verbo esencial, indica movimiento."},
+{t:"来る", r:"kuru", es:"Venir", cat:"verbos", use:"Verbo irregular, muy frecuente."},
+{t:"する", r:"suru", es:"Hacer", cat:"verbos", use:"Verbo irregular, se combina con muchos sustantivos."},
+{t:"見る", r:"miru", es:"Ver", cat:"verbos", use:"Verbo esencial, acción de ver."},
+{t:"聞く", r:"kiku", es:"Escuchar / preguntar", cat:"verbos", use:"Verbo esencial, dos significados según contexto."},
+{t:"話す", r:"hanasu", es:"Hablar", cat:"verbos", use:"Verbo esencial, acción de hablar."},
+{t:"読む", r:"yomu", es:"Leer", cat:"verbos", use:"Verbo esencial, acción de leer."},
+{t:"書く", r:"kaku", es:"Escribir", cat:"verbos", use:"Verbo esencial, acción de escribir."},
+{t:"買う", r:"kau", es:"Comprar", cat:"verbos", use:"Muy útil para cualquier viaje."},
+{t:"売る", r:"uru", es:"Vender", cat:"verbos", use:"Lo opuesto de comprar."},
+{t:"分かる", r:"wakaru", es:"Entender", cat:"verbos", use:"Se usa con 'ga', no con 'wo'."},
+{t:"知る", r:"shiru", es:"Saber / conocer", cat:"verbos", use:"Conocer un dato o a una persona."},
+{t:"好き", r:"suki", es:"Gustar", cat:"verbos", use:"Gramaticalmente es un adjetivo -na, no un verbo, pero funciona como 'me gusta'."},
+{t:"起きる", r:"okiru", es:"Despertarse / levantarse", cat:"verbos", use:"Verbo ichidan, acción de la mañana."},
+{t:"寝る", r:"neru", es:"Dormir", cat:"verbos", use:"Verbo ichidan, acción de la noche."},
+{t:"働く", r:"hataraku", es:"Trabajar", cat:"verbos", use:"Verbo esencial para el ámbito laboral."},
+{t:"休む", r:"yasumu", es:"Descansar", cat:"verbos", use:"También significa 'faltar' (al trabajo o escuela)."},
+{t:"待つ", r:"matsu", es:"Esperar", cat:"verbos", use:"Verbo esencial, esperar a alguien o algo."},
+{t:"使う", r:"tsukau", es:"Usar", cat:"verbos", use:"Verbo esencial, utilizar algo."},
+{t:"教える", r:"oshieru", es:"Enseñar", cat:"verbos", use:"También significa 'decir/informar' según contexto."},
+{t:"良い", r:"ii", es:"Bueno", cat:"adjetivos", use:"Adjetivo -i, uso constante."},
+{t:"悪い", r:"warui", es:"Malo", cat:"adjetivos", use:"Adjetivo -i, uso constante."},
+{t:"大きい", r:"ookii", es:"Grande", cat:"adjetivos", use:"Describe tamaño grande."},
+{t:"小さい", r:"chiisai", es:"Pequeño", cat:"adjetivos", use:"Describe tamaño pequeño."},
+{t:"新しい", r:"atarashii", es:"Nuevo", cat:"adjetivos", use:"Describe algo recién hecho o adquirido."},
+{t:"古い", r:"furui", es:"Viejo / antiguo", cat:"adjetivos", use:"Se usa para objetos y lugares, no para personas."},
+{t:"暑い", r:"atsui", es:"Caluroso", cat:"adjetivos", use:"Temperatura alta, se usa para el clima."},
+{t:"寒い", r:"samui", es:"Frío", cat:"adjetivos", use:"Temperatura baja, se usa para el clima."},
+{t:"忙しい", r:"isogashii", es:"Ocupado", cat:"adjetivos", use:"Sin tiempo libre."},
+{t:"楽しい", r:"tanoshii", es:"Divertido", cat:"adjetivos", use:"Describe una actividad agradable."},
+{t:"難しい", r:"muzukashii", es:"Difícil", cat:"adjetivos", use:"Lo opuesto de fácil."},
+{t:"簡単", r:"kantan", es:"Fácil / sencillo", cat:"adjetivos", use:"Adjetivo -na, no -i."},
+{t:"高い", r:"takai", es:"Caro / alto", cat:"adjetivos", use:"Dos significados: precio o altura, según contexto."},
+{t:"安い", r:"yasui", es:"Barato", cat:"adjetivos", use:"Precio bajo."},
+{t:"近い", r:"chikai", es:"Cerca", cat:"adjetivos", use:"Describe distancia corta."},
+{t:"遠い", r:"tooi", es:"Lejos", cat:"adjetivos", use:"Describe distancia larga."},
+{t:"元気", r:"genki", es:"Con energía / bien de salud", cat:"adjetivos", use:"Adjetivo -na, se usa mucho al saludar."},
+{t:"静か", r:"shizuka", es:"Tranquilo", cat:"adjetivos", use:"Adjetivo -na, describe silencio o calma."},
+{t:"どこ", r:"doko", es:"Dónde", cat:"comunicación", use:"Pregunta ubicación."},
+{t:"何", r:"nani", es:"Qué", cat:"comunicación", use:"Pregunta qué es algo."},
+{t:"いつ", r:"itsu", es:"Cuándo", cat:"comunicación", use:"Pregunta momento en el tiempo."},
+{t:"なぜ", r:"naze", es:"Por qué", cat:"comunicación", use:"Pregunta motivo o causa; どうして es la versión más hablada."},
+{t:"どう", r:"dou", es:"Cómo", cat:"comunicación", use:"Pregunta manera o método, o pide opinión."},
+{t:"誰", r:"dare", es:"Quién", cat:"comunicación", use:"Pregunta identidad de una persona."},
+{t:"いくら", r:"ikura", es:"Cuánto (precio)", cat:"comunicación", use:"La pregunta más útil en cualquier tienda."},
+{t:"どれ", r:"dore", es:"Cuál", cat:"comunicación", use:"Para elegir entre varias opciones."},
+{t:"とても", r:"totemo", es:"Muy", cat:"comunicación", use:"Intensifica un adjetivo."},
+{t:"少し", r:"sukoshi", es:"Un poco", cat:"comunicación", use:"Cantidad pequeña."},
+{t:"赤", r:"aka", es:"Rojo", cat:"colores", use:"Color básico, rojo."},
+{t:"青", r:"ao", es:"Azul", cat:"colores", use:"A veces también se usa para verde en contextos tradicionales."},
+{t:"白", r:"shiro", es:"Blanco", cat:"colores", use:"Color básico, blanco."},
+{t:"黒", r:"kuro", es:"Negro", cat:"colores", use:"Color básico, negro."},
+{t:"緑", r:"midori", es:"Verde", cat:"colores", use:"Color específico de verde, distinto del uso tradicional de 青."},
+{t:"黄色", r:"kiiro", es:"Amarillo", cat:"colores", use:"Color básico, amarillo."},
+{t:"茶色", r:"chairo", es:"Marrón", cat:"colores", use:"Literalmente 'color té'."},
+{t:"頭", r:"atama", es:"Cabeza", cat:"cuerpo", use:"Parte del cuerpo, también significa 'mente' en sentido figurado."},
+{t:"目", r:"me", es:"Ojo", cat:"cuerpo", use:"Parte del cuerpo."},
+{t:"手", r:"te", es:"Mano", cat:"cuerpo", use:"Parte del cuerpo, muy usada en compuestos."},
+{t:"足", r:"ashi", es:"Pie / pierna", cat:"cuerpo", use:"Cubre tanto el pie como toda la pierna."},
+{t:"顔", r:"kao", es:"Cara", cat:"cuerpo", use:"Parte del cuerpo."},
+{t:"お腹", r:"onaka", es:"Estómago", cat:"cuerpo", use:"Se usa mucho en 'おなかがすいた' (tengo hambre)."},
+{t:"本", r:"hon", es:"Libro", cat:"objetos", use:"Objeto de estudio o lectura."},
+{t:"ペン", r:"pen", es:"Lapicera", cat:"objetos", use:"Préstamo del inglés."},
+{t:"机", r:"tsukue", es:"Escritorio", cat:"objetos", use:"Mueble típico de estudio o trabajo."},
+{t:"電話", r:"denwa", es:"Teléfono", cat:"objetos", use:"Objeto cotidiano, también significa 'llamada'."},
+{t:"お金", r:"okane", es:"Dinero", cat:"objetos", use:"Tema práctico en cualquier viaje o compra."},
+{t:"仕事", r:"shigoto", es:"Trabajo", cat:"objetos", use:"Tu ocupación o el lugar donde trabajás."},
+];
+
+const LANGS = {
+  zh: { code:"zh", label:"中文", sublabel:"Chino", brand:"中文", subBase:"Chino para viajar", levelLabel:"VIAJE", ttsLang:"zh-CN", fontClass:"", readingLabel:"PINYIN", vocab:VOCAB_ZH, defaultTime:"08:00", voicePrefs:["tingting","mei-jia","google 普通话"] },
+  en: { code:"en", label:"English", sublabel:"Inglés", brand:"English", subBase:"Inglés nivel intermedio", levelLabel:"INTERMEDIO", ttsLang:"en-GB", fontClass:"font-en", readingLabel:"IPA", vocab:VOCAB_EN, defaultTime:"14:00", voicePrefs:["daniel","serena","stephanie","arthur","kate","google uk english"] },
+  ja: { code:"ja", label:"日本語", sublabel:"Japonés", brand:"日本語", subBase:"Japonés básico", levelLabel:"BÁSICO", ttsLang:"ja-JP", fontClass:"", readingLabel:"ROMAJI", vocab:VOCAB_JA, defaultTime:"20:00", voicePrefs:["kyoko","otoya","google 日本語"] },
+};
+const LANG_ORDER = ["zh","en","ja"];
+
+/* ============================================================
+   ESTADO Y PERSISTENCIA (con migración desde v1/v2/v3)
+   ============================================================ */
+const STORE_KEY = "travelSR_v4";
+const V3_KEY = "travelSR_v3";
+const V2_KEY = "travelSR_v2";
+const V1_KEY = "mandarinSR_v1";
+
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function defaultLangState(lang){
+  return {
+    cards: LANGS[lang].vocab.map((w,i) => ({ id:i, status:"new", ef:2.5, n:0, interval:0, due:todayISO() })),
+    newPerDay: 8,
+    newIntroducedToday: { date: todayISO(), count: 0 },
+    showReadingFront: true,
+    reminderTime: LANGS[lang].defaultTime,
+    notifEnabled: true,
+    lastNotifiedDate: null,
+    voiceURI: null,
+  };
+}
+
+function defaultState(){
+  return {
+    activeLanguage: "zh",
+    languages: { zh: defaultLangState("zh"), en: defaultLangState("en"), ja: defaultLangState("ja") },
+  };
+}
+
+function migrate(){
+  try{
+    const rawV3 = localStorage.getItem(V3_KEY);
+    if(rawV3){
+      const old = JSON.parse(rawV3);
+      if(old.languages && old.languages.zh && old.languages.en && old.languages.ja){
+        const fresh = defaultState();
+        LANG_ORDER.forEach(code=>{
+          const oldLs = old.languages[code];
+          if(oldLs && oldLs.cards && oldLs.cards.length === LANGS[code].vocab.length){
+            fresh.languages[code].cards = oldLs.cards;
+            fresh.languages[code].newPerDay = oldLs.newPerDay || 8;
+            fresh.languages[code].newIntroducedToday = oldLs.newIntroducedToday || { date: todayISO(), count: 0 };
+            fresh.languages[code].showReadingFront = typeof oldLs.showReadingFront === "boolean" ? oldLs.showReadingFront : true;
+          }
+        });
+        if(old.settings && old.settings.reminderTime){
+          fresh.languages.zh.reminderTime = old.settings.reminderTime;
+        }
+        return fresh;
+      }
+    }
+    const rawV2 = localStorage.getItem(V2_KEY);
+    if(rawV2){
+      const old = JSON.parse(rawV2);
+      if(old.languages && old.languages.zh && old.languages.zh.cards.length === VOCAB_ZH.length){
+        const fresh = defaultState();
+        fresh.languages.zh.cards = old.languages.zh.cards;
+        fresh.languages.zh.newPerDay = old.languages.zh.newPerDay || 8;
+        if(old.settings && old.settings.reminderTime) fresh.languages.zh.reminderTime = old.settings.reminderTime;
+        return fresh;
+      }
+    }
+    const rawV1 = localStorage.getItem(V1_KEY);
+    if(rawV1){
+      const old = JSON.parse(rawV1);
+      if(old.cards && old.cards.length === VOCAB_ZH.length){
+        const fresh = defaultState();
+        fresh.languages.zh.cards = old.cards;
+        fresh.languages.zh.newPerDay = old.settings?.newPerDay || 8;
+        return fresh;
+      }
+    }
+  }catch(e){ /* si falla, arrancamos limpio */ }
+  return null;
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed.languages && parsed.languages.zh && parsed.languages.en && parsed.languages.ja){
+        LANG_ORDER.forEach(code=>{
+          if(typeof parsed.languages[code].voiceURI === "undefined") parsed.languages[code].voiceURI = null;
+        });
+        return parsed;
+      }
+    }
+    const migrated = migrate();
+    if(migrated) return migrated;
+    return defaultState();
+  }catch(e){
+    console.error("No se pudo leer el progreso guardado, empezando de cero.", e);
+    return defaultState();
+  }
+}
+
+let accountStorageKey = null;
+function save(){
+  if(!accountStorageKey) return;
+  try{ localStorage.setItem(accountStorageKey, JSON.stringify(state)); }
+  catch(e){ console.error("No se pudo guardar el progreso.", e); }
+}
+
+let state = defaultState();
+let selectedLanguages = [];
+
+function activeLang(){ return LANGS[state.activeLanguage]; }
+function activeState(){ return state.languages[state.activeLanguage]; }
+
+function resetNewCounterIfNewDay(langState){
+  if(langState.newIntroducedToday.date !== todayISO()){
+    langState.newIntroducedToday = { date: todayISO(), count: 0 };
+  }
+}
+
+/* ============================================================
+   ALGORITMO SM-2 (variante no punitiva)
+   ============================================================ */
+function gradeCard(card, q){
+  card.ef = Math.max(1.3, card.ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+  if(q < 3){
+    card.n = Math.max(0, card.n - 1);
+    card.interval = Math.max(1, Math.round(card.interval / 2) || 1);
+    card.status = "learning";
+  } else {
+    card.n += 1;
+    if(card.n === 1) card.interval = 1;
+    else if(card.n === 2) card.interval = 6;
+    else card.interval = Math.ceil(card.interval * card.ef);
+    card.status = card.interval >= 21 ? "mastered" : (card.n <= 2 ? "learning" : "review");
+  }
+  const dueDate = new Date();
+  dueDate.setDate(dueDate.getDate() + card.interval);
+  card.due = dueDate.getFullYear()+"-"+String(dueDate.getMonth()+1).padStart(2,"0")+"-"+String(dueDate.getDate()).padStart(2,"0");
+  save();
+}
+
+/* ============================================================
+   COLA DE ESTUDIO
+   ============================================================ */
+function getDueReviews(langCode){
+  const ls = state.languages[langCode];
+  const today = todayISO();
+  return ls.cards.filter(c => c.status !== "new" && c.due <= today).sort((a,b)=>a.due.localeCompare(b.due));
+}
+function getAvailableNewCards(langCode){
+  const ls = state.languages[langCode];
+  resetNewCounterIfNewDay(ls);
+  const remaining = ls.newPerDay - ls.newIntroducedToday.count;
+  if(remaining <= 0) return [];
+  return ls.cards.filter(c => c.status === "new").slice(0, remaining);
+}
+function buildQueue(langCode){ return [...getDueReviews(langCode), ...getAvailableNewCards(langCode)]; }
+
+let sessionQueue = [];
+let currentCard = null;
+let flipped = false;
+
+function refreshQueue(){ sessionQueue = buildQueue(state.activeLanguage); nextCard(); }
+function nextCard(){ flipped = false; currentCard = sessionQueue.length ? sessionQueue[0] : null; renderStudy(); renderStats(); }
+
+/* ============================================================
+   TTS — selección real de voz (no solo el código de idioma)
+   ============================================================ */
+let voicesCache = [];
+let voicesReadyPromise = null;
+
+function loadVoices(){
+  if(voicesReadyPromise) return voicesReadyPromise;
+  voicesReadyPromise = new Promise(resolve=>{
+    const existing = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    if(existing.length){ voicesCache = existing; resolve(existing); return; }
+    if(!window.speechSynthesis){ resolve([]); return; }
+    window.speechSynthesis.onvoiceschanged = () => {
+      voicesCache = window.speechSynthesis.getVoices();
+      resolve(voicesCache);
+    };
+    // algunos navegadores nunca disparan el evento si ya estaban listas: reintento corto
+    setTimeout(()=>{
+      const v = window.speechSynthesis.getVoices();
+      voicesCache = v; resolve(v);
+    }, 300);
+  });
+  return voicesReadyPromise;
+}
+
+function voicesForLangPrefix(prefix2){
+  return voicesCache.filter(v => v.lang && v.lang.toLowerCase().startsWith(prefix2.toLowerCase()));
+}
+
+function pickBestVoice(langCode){
+  const L = LANGS[langCode];
+  const region = voicesCache.filter(v => v.lang && v.lang.toLowerCase() === L.ttsLang.toLowerCase());
+  const broad = voicesForLangPrefix(langCode);
+  const pool = region.length ? region : broad;
+  if(!pool.length) return null;
+  const premium = pool.find(v => /enhanced|premium|neural/i.test(v.name));
+  if(premium) return premium;
+  for(const name of L.voicePrefs){
+    const match = pool.find(v => v.name.toLowerCase().includes(name));
+    if(match) return match;
+  }
+  return pool[0];
+}
+
+function resolveVoice(langCode){
+  const ls = state.languages[langCode];
+  if(ls.voiceURI){
+    const chosen = voicesCache.find(v => v.voiceURI === ls.voiceURI);
+    if(chosen) return chosen;
+  }
+  const best = pickBestVoice(langCode);
+  if(best && !ls.voiceURI){ ls.voiceURI = best.voiceURI; save(); }
+  return best;
+}
+
+async function speak(text, langCode, opts){
+  opts = opts || {};
+  if(!("speechSynthesis" in window)) return;
+  try{
+    await loadVoices();
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const voice = resolveVoice(langCode);
+    if(voice){ u.voice = voice; u.lang = voice.lang; }
+    else{ u.lang = LANGS[langCode].ttsLang; }
+    u.rate = opts.rate || 0.85; u.pitch = 1;
+    if(opts.onEnd) u.onend = opts.onEnd;
+    window.speechSynthesis.speak(u);
+  }catch(e){ console.error("No se pudo reproducir el audio.", e); }
+}
+
+/* ============================================================
+   SHADOWING — grabar la propia voz y compararla con el audio nativo
+   No persiste nada: las grabaciones viven solo en memoria de la sesión.
+   ============================================================ */
+let shadowIndex = 0;
+let shadowSpeed = "normal";
+let mediaStream = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordedBlobURL = null;
+let recordingTimerInterval = null;
+let isRecording = false;
+
+function getSupportedMimeType(){
+  const candidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+  for(const c of candidates){
+    if(window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c)) return c;
+  }
+  return "";
+}
+
+function showMicError(msg){
+  const el = document.getElementById("micCompatBanner");
+  el.style.display = "block";
+  el.textContent = msg;
+}
+
+function renderMicCompatBanner(){
+  const el = document.getElementById("micCompatBanner");
+  if(!isSecureCtx){
+    el.style.display = "block";
+    el.textContent = "Grabar audio también requiere HTTPS — mismo motivo que las notificaciones.";
+  } else if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+    el.style.display = "block";
+    el.textContent = "Tu navegador no soporta grabación de audio.";
+  } else {
+    el.style.display = "none";
+  }
+}
+
+async function startRecording(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    showMicError("Tu navegador no soporta grabación de audio.");
+    return false;
+  }
+  try{
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  }catch(e){
+    showMicError("No se pudo acceder al micrófono. Revisá los permisos del sitio en tu navegador.");
+    return false;
+  }
+  recordedChunks = [];
+  const mimeType = getSupportedMimeType();
+  mediaRecorder = mimeType ? new MediaRecorder(mediaStream, { mimeType }) : new MediaRecorder(mediaStream);
+  mediaRecorder.ondataavailable = (e) => { if(e.data.size > 0) recordedChunks.push(e.data); };
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/mp4" });
+    if(recordedBlobURL) URL.revokeObjectURL(recordedBlobURL);
+    recordedBlobURL = URL.createObjectURL(blob);
+    onRecordingReady(recordedBlobURL);
+    mediaStream.getTracks().forEach(t => t.stop());
+    mediaStream = null;
+  };
+  mediaRecorder.start();
+  return true;
+}
+
+function stopRecording(){
+  if(mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+}
+
+function onRecordingReady(url){
+  isRecording = false;
+  if(recordingTimerInterval){ clearInterval(recordingTimerInterval); recordingTimerInterval = null; }
+  const btn = document.getElementById("shadowRecordBtn");
+  btn.textContent = "● Grabar mi voz";
+  const status = document.getElementById("shadowRecordingStatus");
+  status.style.display = "none";
+  status.classList.remove("recording-pulse");
+  document.getElementById("shadowPlaybackArea").style.display = "block";
+  document.getElementById("shadowAudioPlayer").src = url;
+}
+
+function resetShadowPlayback(){
+  if(isRecording) stopRecording();
+  if(recordingTimerInterval){ clearInterval(recordingTimerInterval); recordingTimerInterval = null; }
+  if(recordedBlobURL){ URL.revokeObjectURL(recordedBlobURL); recordedBlobURL = null; }
+  const playbackArea = document.getElementById("shadowPlaybackArea");
+  if(playbackArea) playbackArea.style.display = "none";
+  const player = document.getElementById("shadowAudioPlayer");
+  if(player) player.removeAttribute("src");
+  const btn = document.getElementById("shadowRecordBtn");
+  if(btn) btn.textContent = "● Grabar mi voz";
+  const status = document.getElementById("shadowRecordingStatus");
+  if(status){ status.style.display = "none"; status.classList.remove("recording-pulse"); }
+}
+
+async function beginRecordingFlow(){
+  resetShadowPlayback();
+  const ok = await startRecording();
+  if(!ok) return;
+  isRecording = true;
+  document.getElementById("shadowRecordBtn").textContent = "■ Detener grabación";
+  const status = document.getElementById("shadowRecordingStatus");
+  status.style.display = "block";
+  status.classList.add("recording-pulse");
+  let elapsed = 0;
+  status.textContent = "Grabando… 0s";
+  recordingTimerInterval = setInterval(()=>{
+    elapsed += 1;
+    status.textContent = `Grabando… ${elapsed}s`;
+    if(elapsed >= 15) stopRecording();
+  }, 1000);
+}
+
+function renderShadowCard(){
+  const L = activeLang();
+  if(shadowIndex >= L.vocab.length) shadowIndex = 0;
+  const w = L.vocab[shadowIndex];
+  document.getElementById("shadowIdxLabel").textContent = `Nº ${String(shadowIndex+1).padStart(3,"0")} / ${L.vocab.length}`;
+  document.getElementById("shadowCat").textContent = w.cat;
+  const wordEl = document.getElementById("shadowWord");
+  wordEl.textContent = w.t;
+  wordEl.className = "hanzi " + L.fontClass;
+  document.getElementById("shadowReading").textContent = w.r;
+  document.getElementById("shadowMeaning").textContent = w.es;
+  renderMicCompatBanner();
+}
+
+document.getElementById("shadowPrev").addEventListener("click", ()=>{
+  const L = activeLang();
+  shadowIndex = (shadowIndex - 1 + L.vocab.length) % L.vocab.length;
+  resetShadowPlayback(); renderShadowCard();
+});
+document.getElementById("shadowNext").addEventListener("click", ()=>{
+  const L = activeLang();
+  shadowIndex = (shadowIndex + 1) % L.vocab.length;
+  resetShadowPlayback(); renderShadowCard();
+});
+document.getElementById("shadowShuffle").addEventListener("click", ()=>{
+  const L = activeLang();
+  shadowIndex = Math.floor(Math.random() * L.vocab.length);
+  resetShadowPlayback(); renderShadowCard();
+});
+
+document.querySelectorAll("#speedToggle button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("#speedToggle button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    shadowSpeed = btn.dataset.speed;
+  });
+});
+
+document.getElementById("shadowListen").addEventListener("click", ()=>{
+  const L = activeLang();
+  const w = L.vocab[shadowIndex];
+  speak(w.t, state.activeLanguage, { rate: shadowSpeed === "slow" ? 0.55 : 0.85 });
+});
+
+document.getElementById("shadowRecordBtn").addEventListener("click", async ()=>{
+  if(isRecording){ stopRecording(); return; }
+  await beginRecordingFlow();
+});
+
+document.getElementById("shadowRerecord").addEventListener("click", async ()=>{
+  await beginRecordingFlow();
+});
+
+document.getElementById("shadowCompare").addEventListener("click", ()=>{
+  const L = activeLang();
+  const w = L.vocab[shadowIndex];
+  speak(w.t, state.activeLanguage, {
+    rate: shadowSpeed === "slow" ? 0.55 : 0.85,
+    onEnd: () => {
+      setTimeout(()=>{
+        const p = document.getElementById("shadowAudioPlayer");
+        if(p && p.src) p.play();
+      }, 350);
+    }
+  });
+});
+
+/* ============================================================
+   RENDER: selector de idioma + tabs
+   ============================================================ */
+function renderLangSwitch(){
+  const el = document.getElementById("langSwitch");
+  el.innerHTML = LANG_ORDER.filter(code=>selectedLanguages.includes(code)).map(code=>{
+    const L = LANGS[code];
+    const active = state.activeLanguage === code ? "active" : "";
+    return `<button data-lang="${code}" class="${active}">${L.label}<span class="seg-sub">${L.sublabel}</span></button>`;
+  }).join("");
+  el.querySelectorAll("button").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      if(state.activeLanguage === btn.dataset.lang) return;
+      state.activeLanguage = btn.dataset.lang;
+      save();
+      onLanguageChange();
+    });
+  });
+}
+
+function onLanguageChange(){
+  renderLangSwitch();
+  const L = activeLang();
+  document.getElementById("brandText").textContent = L.brand;
+  document.getElementById("brandSub").textContent = `${L.vocab.length} palabras · ${L.subBase}`;
+  document.getElementById("levelLabel").textContent = L.levelLabel;
+  refreshQueue();
+  renderList();
+  shadowIndex = 0;
+  resetShadowPlayback();
+  renderShadowCard();
+  renderSettings();
+}
+
+/* ============================================================
+   RENDER: vista de estudio
+   ============================================================ */
+const studyArea = document.getElementById("studyArea");
+
+function renderStudy(){
+  const L = activeLang();
+  const ls = activeState();
+
+  if(!currentCard){
+    studyArea.innerHTML = `
+      <div class="flash-card empty-state" style="cursor:default;">
+        <div class="emoji-big">✅</div>
+        <p>No hay tarjetas pendientes de ${L.sublabel.toLowerCase()} por ahora.<br>Volvé más tarde, probá otro idioma, o subí "nuevas por día" en Ajustes.</p>
+      </div>`;
+    return;
+  }
+
+  const w = L.vocab[currentCard.id];
+  const isNew = currentCard.status === "new";
+
+  studyArea.innerHTML = `
+    <div class="card-outer">
+      <div class="flash-card" id="ticketEl">
+        <svg class="burst" id="stampEl" viewBox="0 0 52 52">
+          <circle cx="26" cy="26" r="26"/>
+          <path d="M15 27l7 7 15-15"/>
+        </svg>
+        <div class="card-top-row">
+          <span class="idx-label">Nº ${String(currentCard.id+1).padStart(3,"0")} / ${L.vocab.length}</span>
+          <span class="status-pill ${isNew ? 'new' : 'review'}">${isNew ? "NUEVA" : "REPASO · " + currentCard.interval + "d"}</span>
+        </div>
+        <div class="card-face">
+          <span class="category-tag">${w.cat}</span>
+          <div class="word-row-main">
+            <div class="hanzi ${L.fontClass}">${w.t}</div>
+            <button class="speak-btn" id="speakFront" title="Escuchar pronunciación">${speakerSVG()}</button>
+          </div>
+          ${ls.showReadingFront ? `<div class="reading-front">${w.r}</div>` : ''}
+          <div class="back-content ${flipped ? "show" : ""}" style="flex-direction:column; gap:10px; align-items:center;">
+            ${!ls.showReadingFront ? `
+            <div class="reading-label">${L.readingLabel}</div>
+            <div class="word-row-main">
+              <div class="pinyin">${w.r}</div>
+              <button class="speak-btn small" id="speakBack" title="Escuchar pronunciación">${speakerSVG()}</button>
+            </div>` : `
+            <button class="speak-btn small" id="speakBack" title="Escuchar pronunciación" style="margin-top:-4px;">${speakerSVG()}</button>
+            `}
+            <div class="meaning">${w.es}</div>
+            <div class="usage">${w.use}</div>
+            ${w.mn ? `<div class="mnemonic"><span class="mnemonic-label">Cómo recordarlo</span>${w.mn}</div>` : ''}
+          </div>
+          ${!flipped ? '<div class="flip-hint">Tocá la tarjeta para revelar</div>' : ''}
+        </div>
+      </div>
+      <div class="grades ${flipped ? "show" : ""}" id="gradesEl">
+        <button class="again" data-q="0">Otra vez<span class="k">no la sabía</span></button>
+        <button class="hard" data-q="3">Difícil<span class="k">costó</span></button>
+        <button class="good" data-q="4">Bien<span class="k">correcta</span></button>
+        <button class="easy" data-q="5">Fácil<span class="k">inmediata</span></button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("ticketEl").addEventListener("click", () => {
+    if(!flipped){ flipped = true; renderStudy(); speak(w.t, state.activeLanguage); }
+  });
+  const speakFront = document.getElementById("speakFront");
+  if(speakFront) speakFront.addEventListener("click", (e)=>{ e.stopPropagation(); speak(w.t, state.activeLanguage); });
+  const speakBack = document.getElementById("speakBack");
+  if(speakBack) speakBack.addEventListener("click", (e)=>{ e.stopPropagation(); speak(w.t, state.activeLanguage); });
+
+  document.getElementById("gradesEl").querySelectorAll("button").forEach(btn=>{
+    btn.addEventListener("click", (e)=>{ e.stopPropagation(); handleGrade(parseInt(btn.dataset.q, 10)); });
+  });
+}
+
+function handleGrade(q){
+  if(!currentCard || !flipped) return;
+  const ls = activeState();
+  if(currentCard.status === "new"){
+    resetNewCounterIfNewDay(ls);
+    ls.newIntroducedToday.count += 1;
+  }
+  gradeCard(currentCard, q);
+  sessionQueue.shift(); nextCard(); renderList();
+}
+
+/* ============================================================
+   RENDER: stats
+   ============================================================ */
+function renderStats(){
+  const code = state.activeLanguage;
+  const ls = activeState();
+  const L = activeLang();
+  document.getElementById("statDue").textContent = getDueReviews(code).length;
+  document.getElementById("statNew").textContent = getAvailableNewCards(code).length;
+  document.getElementById("statLearning").textContent = ls.cards.filter(c=>c.status==="learning").length;
+  document.getElementById("statMastered").textContent = ls.cards.filter(c=>c.status==="mastered").length;
+  document.getElementById("progressFraction").textContent = `${ls.cards.filter(c=>c.status!=="new").length} / ${L.vocab.length}`;
+}
+
+/* ============================================================
+   RENDER: lista de palabras
+   ============================================================ */
+function renderList(){
+  const L = activeLang();
+  const ls = activeState();
+  const container = document.getElementById("wordList");
+  const today = todayISO();
+  container.innerHTML = ls.cards.map(c=>{
+    const w = L.vocab[c.id];
+    let dueTxt = "—";
+    if(c.status !== "new"){
+      const diff = Math.round((new Date(c.due) - new Date(today)) / 86400000);
+      dueTxt = diff <= 0 ? "hoy" : `${diff}d`;
+    }
+    return `
+      <div class="word-row">
+        <span class="idx">${String(c.id+1).padStart(3,"0")}</span>
+        <div>
+          <div class="hz ${L.fontClass}">${w.t}</div>
+          <div class="py-es">${w.r} · ${w.es}</div>
+        </div>
+        <button class="speak-btn small" data-speak-idx="${c.id}" title="Escuchar">${speakerSVG()}</button>
+        <span class="badge ${c.status}">${{new:"nueva", learning:"aprendiendo", review:"repaso", mastered:"dominada"}[c.status]}</span>
+        <span class="due-txt">${dueTxt}</span>
+      </div>`;
+  }).join("");
+  container.querySelectorAll("[data-speak-idx]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{ speak(L.vocab[parseInt(btn.dataset.speakIdx,10)].t, state.activeLanguage); });
+  });
+}
+
+/* ============================================================
+   NOTIFICACIONES — por idioma, vía Service Worker
+   ============================================================ */
+const hasSW = "serviceWorker" in navigator;
+const isSecureCtx = window.isSecureContext;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+let swRegistration = null;
+
+async function initServiceWorker(){
+  if(!hasSW || !isSecureCtx) return;
+  try{ swRegistration = await navigator.serviceWorker.register("./sw.js"); }
+  catch(e){ console.error("No se pudo registrar el service worker.", e); swRegistration = null; }
+}
+
+async function notifyUser(title, body){
+  if(!("Notification" in window) || Notification.permission !== "granted") return;
+  try{
+    if(swRegistration){ await swRegistration.showNotification(title, { body }); }
+    else if(hasSW && isSecureCtx){ const reg = await navigator.serviceWorker.ready; await reg.showNotification(title, { body }); }
+    else { new Notification(title, { body }); }
+  }catch(e){ console.error("No se pudo mostrar la notificación.", e); }
+}
+
+const notifStatusEl = document.getElementById("notifStatus");
+const compatBannerEl = document.getElementById("compatBanner");
+
+function renderCompatBanner(){
+  const msgs = [];
+  if(!isSecureCtx){
+    msgs.push("Esta página no se está sirviendo por HTTPS (por ejemplo, se abrió como archivo local). Sin una URL https, las notificaciones no pueden activarse — es una restricción del sistema.");
+  } else if(!hasSW){
+    msgs.push("Tu navegador no soporta service workers, así que las notificaciones no van a funcionar en este dispositivo.");
+  } else if(isIOS && !isStandalone){
+    msgs.push("Estás en iPhone/iPad pero abriste esto en una pestaña normal. En iOS las notificaciones solo funcionan agregando esta página a tu pantalla de inicio y abriéndola desde ese ícono.");
+  }
+  if(msgs.length){ compatBannerEl.style.display = "block"; compatBannerEl.innerHTML = msgs.map(m=>`<p style="margin:0;">${m}</p>`).join(""); }
+  else{ compatBannerEl.style.display = "none"; }
+}
+
+function updateNotifStatusUI(){
+  if(!("Notification" in window)){
+    notifStatusEl.textContent = "Este navegador no soporta notificaciones.";
+    notifStatusEl.className = "notif-status denied";
+    return;
+  }
+  const perm = Notification.permission;
+  if(perm === "granted"){ notifStatusEl.textContent = "Notificaciones activadas."; notifStatusEl.className = "notif-status granted"; }
+  else if(perm === "denied"){ notifStatusEl.textContent = "Notificaciones bloqueadas — activalas desde la configuración del navegador."; notifStatusEl.className = "notif-status denied"; }
+  else{ notifStatusEl.textContent = "Notificaciones no activadas todavía."; notifStatusEl.className = "notif-status default"; }
+}
+
+function renderLangSummary(){
+  const el = document.getElementById("langSummary");
+  el.innerHTML = LANG_ORDER.map(code=>{
+    const ls = state.languages[code];
+    const L = LANGS[code];
+    return `<div class="item ${ls.notifEnabled ? '' : 'off'}">
+      <div class="lbl">${L.sublabel}</div>
+      <div class="val">${ls.notifEnabled ? ls.reminderTime : '—'}</div>
+    </div>`;
+  }).join("");
+}
+
+document.getElementById("btnEnableNotif").addEventListener("click", async ()=>{
+  if(!("Notification" in window)) return;
+  await initServiceWorker();
+  Notification.requestPermission().then(updateNotifStatusUI);
+});
+
+document.getElementById("btnTestNotif").addEventListener("click", ()=>{
+  const L = activeLang();
+  if(Notification.permission === "granted"){
+    notifyUser(`Hora de ${L.sublabel.toLowerCase()}`, `Así se ve un recordatorio de ${L.sublabel.toLowerCase()}.`);
+  } else { alert("Primero activá las notificaciones."); }
+});
+
+document.getElementById("btnTestVoice").addEventListener("click", ()=>{
+  const L = activeLang();
+  speak(L.vocab[0].t, state.activeLanguage);
+});
+
+let lastAdHocNotifyTs = 0;
+
+function checkNotifications(){
+  if(!("Notification" in window) || Notification.permission !== "granted") return;
+  const now = new Date();
+  const currentHM = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  const today = todayISO();
+
+  LANG_ORDER.forEach(code=>{
+    const ls = state.languages[code];
+    if(!ls.notifEnabled) return;
+    if(currentHM === ls.reminderTime && ls.lastNotifiedDate !== today){
+      const due = getDueReviews(code).length + getAvailableNewCards(code).length;
+      if(due > 0){
+        const name = LANGS[code].sublabel.toLowerCase();
+        notifyUser(`Hora de ${name}`, `${due} palabra${due===1?"":"s"} de ${name} te esperan.`);
+      }
+      ls.lastNotifiedDate = today;
+      save();
+    }
+  });
+
+  if(document.hidden){
+    const totalDue = LANG_ORDER.reduce((sum, code) => sum + getDueReviews(code).length, 0);
+    const nowTs = Date.now();
+    if(totalDue > 0 && nowTs - lastAdHocNotifyTs > 30*60*1000){
+      notifyUser("Tarjetas listas para repasar", `${totalDue} palabra${totalDue===1?"":"s"} esperando repaso.`);
+      lastAdHocNotifyTs = nowTs;
+    }
+  }
+}
+// Beta: no hay recordatorios activos hasta implementar Web Push.
+
+/* ============================================================
+   AJUSTES
+   ============================================================ */
+const langReminderTime = document.getElementById("langReminderTime");
+const langNotifToggle = document.getElementById("langNotifToggle");
+const newPerDayValue = document.getElementById("newPerDayValue");
+const etaText = document.getElementById("etaText");
+const toggleReadingFront = document.getElementById("toggleReadingFront");
+
+async function renderSettings(){
+  const L = activeLang();
+  const ls = activeState();
+
+  renderLangSummary();
+  langReminderTime.value = ls.reminderTime;
+  langNotifToggle.checked = ls.notifEnabled;
+  newPerDayValue.textContent = ls.newPerDay;
+  toggleReadingFront.checked = ls.showReadingFront;
+
+  ["remindLangLabel","testLangLabel","viewLangLabel","paceLangLabel","voiceLangLabel","voiceLangLabel2","resetLangLabel"].forEach(id=>{
+    document.getElementById(id).textContent = L.sublabel.toLowerCase();
+  });
+
+  updateEta();
+  updateNotifStatusUI();
+  renderCompatBanner();
+  await populateVoiceSelect();
+}
+
+async function populateVoiceSelect(){
+  const L = activeLang();
+  const ls = activeState();
+  await loadVoices();
+  const options = voicesForLangPrefix(L.code);
+  const sel = document.getElementById("voiceSelect");
+
+  if(!options.length){
+    sel.innerHTML = `<option value="">Sin voces de ${L.sublabel.toLowerCase()} en este dispositivo</option>`;
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  if(!ls.voiceURI) resolveVoice(L.code);
+
+  sel.innerHTML = options.map(v=>{
+    const quality = /enhanced|premium|neural/i.test(v.name) ? " ✨" : "";
+    return `<option value="${v.voiceURI}" ${v.voiceURI === ls.voiceURI ? "selected" : ""}>${v.name} — ${v.lang}${quality}</option>`;
+  }).join("");
+}
+
+document.getElementById("voiceSelect").addEventListener("change", (e)=>{
+  activeState().voiceURI = e.target.value;
+  save();
+});
+
+function updateEta(){
+  const ls = activeState();
+  const L = activeLang();
+  const remainingNew = ls.cards.filter(c=>c.status==="new").length;
+  const perDay = Math.max(1, ls.newPerDay);
+  const days = Math.ceil(remainingNew / perDay);
+  etaText.textContent = remainingNew === 0
+    ? `Ya conociste las ${L.vocab.length} palabras de este idioma al menos una vez.`
+    : `A este ritmo vas a conocer las ${L.vocab.length} en ${days} día${days===1?"":"s"}.`;
+}
+
+langReminderTime.addEventListener("change", ()=>{ activeState().reminderTime = langReminderTime.value; save(); renderLangSummary(); });
+langNotifToggle.addEventListener("change", ()=>{ activeState().notifEnabled = langNotifToggle.checked; save(); renderLangSummary(); });
+
+document.getElementById("stepMinus").addEventListener("click", ()=>{
+  const ls = activeState();
+  ls.newPerDay = Math.max(1, ls.newPerDay - 1);
+  save(); newPerDayValue.textContent = ls.newPerDay; updateEta(); refreshQueue(); renderStats();
+});
+document.getElementById("stepPlus").addEventListener("click", ()=>{
+  const ls = activeState();
+  const L = activeLang();
+  ls.newPerDay = Math.min(L.vocab.length, ls.newPerDay + 1);
+  save(); newPerDayValue.textContent = ls.newPerDay; updateEta(); refreshQueue(); renderStats();
+});
+
+toggleReadingFront.addEventListener("change", ()=>{
+  activeState().showReadingFront = toggleReadingFront.checked;
+  save(); renderStudy();
+});
+
+document.getElementById("btnReset").addEventListener("click", ()=>{
+  const L = activeLang();
+  if(confirm(`¿Seguro? Esto borra todo tu progreso de ${L.sublabel.toLowerCase()}. Los otros idiomas no se ven afectados.`)){
+    state.languages[state.activeLanguage] = defaultLangState(state.activeLanguage);
+    save(); refreshQueue(); renderStats(); renderList(); renderSettings();
+  }
+});
+
+/* ============================================================
+   NAV / TABS
+   ============================================================ */
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("view-"+btn.dataset.view).classList.add("active");
+    if(btn.dataset.view === "list") renderList();
+    if(btn.dataset.view === "shadow") renderShadowCard();
+    if(btn.dataset.view === "settings") renderSettings();
+  });
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+/* ============================================================
+   BETA — AUTENTICACIÓN Y SELECCIÓN DE IDIOMAS
+   ============================================================ */
+const SUPABASE_URL = "https://bqhcahxuvmpfwdxizpru.supabase.co";
+const SUPABASE_PUBLIC_KEY = "sb_publishable_J_7t_LKX7jq8MTCj9CgCzQ_jH7Mkme6";
+const BETA_URL = "https://oubihp.github.io/idiomas/beta/";
+const $ = id => document.getElementById(id);
+let db = null, account = null, profile = null, accountLanguages = [], authMode = "login";
+let authRevision = 0, loadedUserId = null, editingLanguages = false, savingLanguages = false;
+let recovery = new URLSearchParams(location.hash.slice(1)).get("type") === "recovery";
+const initialHash = new URLSearchParams(location.hash.slice(1));
+const initialQuery = new URLSearchParams(location.search);
+const initialLinkError = initialHash.has("error") || initialQuery.has("error");
+function message(text, kind=""){
+  const el = $("accountMessage"); el.textContent = text || "";
+  el.className = "auth-message" + (kind ? " " + kind : ""); el.hidden = !text;
+}
+function showGate(panel){
+  $("learningApp").hidden = true; $("accountGate").hidden = false;
+  for(const id of ["authLoading","authPanel","onboardPanel"]) $(id).hidden = id !== panel;
+  $("gateLogout").hidden = !account; $("gateRetry").hidden = true;
+}
+function authScreen(mode, clear=true){
+  authMode = mode; showGate("authPanel");
+  const signup = mode === "signup", reset = mode === "forgot", recover = mode === "recovery";
+  $("authTitle").textContent = signup ? "Crea tu cuenta" : reset ? "Recupera tu contraseña" : recover ? "Nueva contraseña" : "Iniciar sesión";
+  $("authSubtitle").textContent = signup ? "Comienza tu aprendizaje con una cuenta personal." : reset ? "Te enviaremos un enlace si la cuenta puede recibirlo." : recover ? "Usa una contraseña de al menos 15 caracteres." : "Tu espacio personal de aprendizaje.";
+  $("nameField").hidden = !signup; $("authName").disabled = !signup;
+  $("emailField").hidden = recover; $("authEmail").disabled = recover; $("authEmail").required = !recover;
+  $("passwordField").hidden = reset; $("authPassword").disabled = reset; $("authPassword").required = !reset;
+  $("authPassword").autocomplete = signup || recover ? "new-password" : "current-password";
+  $("authPassword").minLength = signup || recover ? 15 : 0;
+  $("confirmField").hidden = !(signup || recover); $("authConfirm").disabled = !(signup || recover); $("authConfirm").required = signup || recover;
+  $("authSubmit").textContent = signup ? "Crear cuenta" : reset ? "Enviar enlace" : recover ? "Guardar contraseña" : "Iniciar sesión";
+  $("authSwitch").textContent = mode === "login" ? "Crear cuenta" : "Volver a iniciar sesión";
+  $("authLinks").hidden = recover; $("authForgot").hidden = mode !== "login";
+  $("authPassword").value = ""; $("authConfirm").value = "";
+  if(clear) message("");
+}
+function authError(err){
+  const code = err?.code;
+  const map = {invalid_credentials:"Correo o contraseña incorrectos.",email_not_confirmed:"Confirma tu correo antes de iniciar sesión.",over_email_send_rate_limit:"Se alcanzó el límite de correos. Intenta más tarde.",email_address_not_authorized:"Este correo todavía no está autorizado para las pruebas de Supabase.",weak_password:"Usa una contraseña de al menos 15 caracteres.",otp_expired:"El enlace ha caducado. Solicita uno nuevo.",reauthentication_needed:"Solicita un enlace nuevo de recuperación e inténtalo otra vez."};
+  return map[code] || "No se pudo completar la operación. " + (err?.message || "Verifica tu conexión e inténtalo nuevamente.");
+}
+$("authSwitch").onclick = () => authScreen(authMode === "login" ? "signup" : "login");
+$("authForgot").onclick = () => authScreen("forgot");
+$("authForm").onsubmit = async e => {
+  e.preventDefault(); if(!db || $("authSubmit").disabled) return;
+  const mode = authMode, email = $("authEmail").value.trim(), password = $("authPassword").value;
+  if((mode === "signup" || mode === "recovery") && (password.length < 15 || password !== $("authConfirm").value)){
+    message("Usa al menos 15 caracteres y verifica que ambas contraseñas coincidan.","error"); return;
+  }
+  $("authSubmit").disabled = true; message("Procesando…");
+  try{
+    if(mode === "signup"){
+      const {data,error} = await db.auth.signUp({email,password,options:{emailRedirectTo:BETA_URL,data:{display_name:$("authName").value.trim()}}});
+      if(error) throw error;
+      if(!data.session){ authScreen("login"); message("Si el registro puede completarse, recibirás un correo de confirmación. Revisa también spam.","ok"); }
+    }else if(mode === "forgot"){
+      const {error} = await db.auth.resetPasswordForEmail(email,{redirectTo:BETA_URL}); if(error) throw error;
+      authScreen("login"); message("Si la cuenta puede recibir correos, se enviará un enlace de recuperación.","ok");
+    }else if(mode === "recovery"){
+      const {error} = await db.auth.updateUser({password}); if(error) throw error;
+      recovery = false; sessionStorage.removeItem("idiomas_beta_recovery");
+      await logout();
+    }else{
+      const {error} = await db.auth.signInWithPassword({email,password}); if(error) throw error;
+    }
+  }catch(err){ message(authError(err),"error"); }
+  finally{ $("authSubmit").disabled = false; }
+};
+function clearAccount(){
+  accountStorageKey = null; loadedUserId = null; selectedLanguages = []; profile = null; accountLanguages = [];
+  state = defaultState(); sessionQueue = []; currentCard = null; flipped = false; shadowIndex = 0;
+  try{ resetShadowPlayback(); window.speechSynthesis?.cancel(); }catch(e){}
+}
+async function logout(){
+  if(!db) return;
+  const {error} = await db.auth.signOut({scope:"local"});
+  if(error){ alert("No se pudo cerrar sesión. " + authError(error)); return; }
+  recovery = false; sessionStorage.removeItem("idiomas_beta_recovery");
+  ++authRevision; account = null; clearAccount(); authScreen("login");
+}
+$("appLogout").onclick = logout; $("gateLogout").onclick = logout; $("gateRetry").onclick = () => location.reload();
+function localAccountState(uid){
+  const fresh = defaultState();
+  try{
+    const raw = localStorage.getItem("idiomas_beta_v1_"+uid);
+    if(!raw) return fresh;
+    const v = JSON.parse(raw);
+    for(const code of LANG_ORDER){
+      const ls = v.languages?.[code];
+      if(ls && Array.isArray(ls.cards) && ls.cards.length===LANGS[code].vocab.length && ls.cards.every((c,i)=>c.id===i)) fresh.languages[code] = {...fresh.languages[code],...ls};
+    }
+    if(LANGS[v.activeLanguage]) fresh.activeLanguage=v.activeLanguage;
+  }catch(e){ console.warn("No se pudo cargar el progreso beta local",e); }
+  return fresh;
+}
+function showStudy(){
+  selectedLanguages = accountLanguages.filter(r=>r.is_active && LANGS[r.language_code]).map(r=>r.language_code);
+  if(!selectedLanguages.length){ showOnboarding(false); return; }
+  if(loadedUserId !== account.id){ state = localAccountState(account.id); accountStorageKey = "idiomas_beta_v1_"+account.id; loadedUserId = account.id; }
+  if(!selectedLanguages.includes(state.activeLanguage)) state.activeLanguage = selectedLanguages[0];
+  $("accountLabel").textContent = profile?.display_name || account.email || "Mi cuenta";
+  $("accountGate").hidden = true; $("learningApp").hidden = false; message("");
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="study"));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-study"));
+  onLanguageChange(); save();
+}
+function showOnboarding(edit){
+  editingLanguages = edit; showGate("onboardPanel"); message("");
+  $("onboardTitle").textContent = edit ? "Mis idiomas" : "¿Qué idiomas quieres aprender?";
+  $("onboardCancel").hidden = !edit;
+  $("onboardGoal").value = String(profile?.daily_goal_minutes || 20);
+  if(!$("onboardGoal").value) $("onboardGoal").value = "20";
+  $("onboardLanguages").innerHTML = LANG_ORDER.map(code=>{
+    const row = accountLanguages.find(r=>r.language_code===code);
+    const flag = {en:"🇬🇧",zh:"🇨🇳",ja:"🇯🇵"}[code];
+    const level = row?.level || (code==="en"?"intermediate":"beginner");
+    return `<div class="lang-option"><label><input type="checkbox" id="choose-${code}" ${row?.is_active?"checked":""}>${flag} ${LANGS[code].sublabel}</label><label class="auth-field">Nivel<select id="level-${code}" ${row?.is_active?"":"disabled"}>${[["beginner","Principiante"],["intermediate","Intermedio"],["advanced","Avanzado"]].map(([v,n])=>`<option value="${v}" ${v===level?"selected":""}>${n}</option>`).join("")}</select></label></div>`;
+  }).join("");
+  for(const code of LANG_ORDER) $("choose-"+code).onchange = e=> {$("level-"+code).disabled = !e.target.checked;};
+}
+$("editLanguages").onclick = () => showOnboarding(true);
+$("onboardCancel").onclick = () => showStudy();
+$("onboardForm").onsubmit = async e=>{
+  e.preventDefault(); if(!account || savingLanguages) return;
+  const uid = account.id, rev = authRevision;
+  const chosen = LANG_ORDER.filter(c=>$("choose-"+c).checked);
+  if(!chosen.length){ message("Selecciona al menos un idioma.","error"); return; }
+  savingLanguages = true; $("onboardSave").disabled = true; $("onboardCancel").disabled = true; message("Guardando tu selección…");
+  try{
+    const rows = LANG_ORDER.filter(c=>chosen.includes(c)||accountLanguages.some(r=>r.language_code===c)).map(c=>({user_id:uid,language_code:c,is_active:chosen.includes(c),level:$("level-"+c).value}));
+    const {data,error} = await db.from("user_languages").upsert(rows,{onConflict:"user_id,language_code"}).select("language_code,level,is_active");
+    if(error) throw error; if(rev!==authRevision) return;
+    const {data:updated,error:err2} = await db.from("profiles").update({daily_goal_minutes:Number($("onboardGoal").value),onboarding_completed:true,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Mexico_City"}).eq("user_id",uid).select("display_name,daily_goal_minutes,onboarding_completed").single();
+    if(err2) throw err2; if(rev!==authRevision) return;
+    accountLanguages = data; profile=updated; showStudy();
+  }catch(err){ if(rev===authRevision) message(authError(err),"error"); }
+  finally{ savingLanguages=false; $("onboardSave").disabled=false; $("onboardCancel").disabled=false; }
+};
+async function handleSession(event,session){
+  if(!session){ ++authRevision; account=null; clearAccount(); authScreen("login"); if(initialLinkError) message("El enlace no es válido o caducó. Solicita otro.","error"); return; }
+  if(event === "PASSWORD_RECOVERY" || recovery || sessionStorage.getItem("idiomas_beta_recovery")===session.user.id){
+    ++authRevision; account=session.user; clearAccount(); recovery=true; sessionStorage.setItem("idiomas_beta_recovery",account.id); authScreen("recovery"); return;
+  }
+  if(account?.id===session.user.id){ account=session.user; return; }
+  const rev=++authRevision; clearAccount(); account=session.user; showGate("authLoading"); message("");
+  try{
+    const [p,l] = await Promise.all([
+      db.from("profiles").select("display_name,daily_goal_minutes,onboarding_completed").eq("user_id",account.id).single(),
+      db.from("user_languages").select("language_code,level,is_active").eq("user_id",account.id)
+    ]);
+    if(rev!==authRevision) return;
+    if(p.error) throw p.error; if(l.error) throw l.error;
+    profile=p.data; accountLanguages=l.data || [];
+    if(profile.onboarding_completed && accountLanguages.some(r=>r.is_active && LANGS[r.language_code])) showStudy(); else showOnboarding(false);
+  }catch(err){ if(rev!==authRevision) return; showGate("authLoading"); message("No se pudo cargar tu perfil. " + authError(err),"error"); $("gateRetry").hidden=false; }
+}
+try{
+  if(!window.supabase) throw new Error("No se pudo cargar la biblioteca de Supabase.");
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
+  db.auth.onAuthStateChange((event,session)=>{ setTimeout(()=>handleSession(event,session).catch(err=>{message(authError(err),"error"); $("gateRetry").hidden=false;}),0); });
+}catch(err){ showGate("authLoading"); message(authError(err),"error"); $("gateRetry").hidden=false; }
+</script>
+</body>
+</html>
