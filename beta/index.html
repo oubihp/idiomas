@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Idiomas · Beta</title>
+<title>Idiomas · Beta 0.2</title>
 <meta name="theme-color" content="#0B0C10">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
 <style>
@@ -291,7 +291,8 @@
 </main>
 <div class="wrap" id="learningApp" hidden>
   <div class="account-bar"><span id="accountLabel"></span><button class="btn secondary" id="editLanguages">Mis idiomas</button><button class="btn secondary" id="appLogout">Salir</button></div>
-  <p class="caption" style="margin:0 0 16px;">Versión beta · Tus tarjetas de esta prueba se guardan localmente por cuenta. La sincronización y las notificaciones push se incorporarán después.</p>
+  <p class="caption" style="margin:0 0 8px;">Beta 0.2 · Progreso en Supabase. Las notificaciones push todavía no están disponibles.</p>
+  <div class="row-between" style="margin-bottom:16px;"><span id="syncStatus" class="caption" style="margin:0;" role="status">Preparando sincronización…</span><button class="btn secondary" id="syncNow">Sincronizar</button></div>
 
   <header class="top">
     <div>
@@ -398,7 +399,7 @@
           <input type="time" id="langReminderTime" value="08:00">
         </div>
       </div>
-      <p class="caption">A esa hora, si hay tarjetas pendientes de este idioma, llega una notificación puntual — no de los otros dos.</p>
+      <p class="caption">Los recordatorios se habilitarán cuando esté implementado Web Push.</p>
       <button class="btn secondary block" id="btnTestNotif" style="margin-top:-8px; margin-bottom:22px;">Probar notificación de <span id="testLangLabel">chino</span></button>
     </div>
 
@@ -445,7 +446,7 @@
       <div class="settings-card">
         <button class="btn danger block" id="btnReset">Reiniciar progreso de este idioma</button>
       </div>
-      <p class="caption">Borra el historial de repaso de este idioma únicamente. Los otros dos no se tocan.</p>
+      <p class="caption">El reinicio está desactivado en esta beta para proteger el progreso sincronizado.</p>
     </div>
 
   </section>
@@ -820,8 +821,13 @@ const V3_KEY = "travelSR_v3";
 const V2_KEY = "travelSR_v2";
 const V1_KEY = "mandarinSR_v1";
 
+let studyTimezone = null;
 function todayISO(){
   const d = new Date();
+  if(studyTimezone){
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:studyTimezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).map(p=>[p.type,p.value]));
+    return `${parts.year}-${parts.month}-${parts.day}`;
+  }
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 
@@ -832,7 +838,7 @@ function defaultLangState(lang){
     newIntroducedToday: { date: todayISO(), count: 0 },
     showReadingFront: true,
     reminderTime: LANGS[lang].defaultTime,
-    notifEnabled: true,
+    notifEnabled: false,
     lastNotifiedDate: null,
     voiceURI: null,
   };
@@ -1270,6 +1276,7 @@ function onLanguageChange(){
    ============================================================ */
 const studyArea = document.getElementById("studyArea");
 
+function escapeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
 function renderStudy(){
   const L = activeLang();
   const ls = activeState();
@@ -1298,24 +1305,24 @@ function renderStudy(){
           <span class="status-pill ${isNew ? 'new' : 'review'}">${isNew ? "NUEVA" : "REPASO · " + currentCard.interval + "d"}</span>
         </div>
         <div class="card-face">
-          <span class="category-tag">${w.cat}</span>
+          <span class="category-tag">${escapeText(w.cat)}</span>
           <div class="word-row-main">
-            <div class="hanzi ${L.fontClass}">${w.t}</div>
+            <div class="hanzi ${L.fontClass}">${escapeText(w.t)}</div>
             <button class="speak-btn" id="speakFront" title="Escuchar pronunciación">${speakerSVG()}</button>
           </div>
-          ${ls.showReadingFront ? `<div class="reading-front">${w.r}</div>` : ''}
+          ${ls.showReadingFront ? `<div class="reading-front">${escapeText(w.r)}</div>` : ''}
           <div class="back-content ${flipped ? "show" : ""}" style="flex-direction:column; gap:10px; align-items:center;">
             ${!ls.showReadingFront ? `
             <div class="reading-label">${L.readingLabel}</div>
             <div class="word-row-main">
-              <div class="pinyin">${w.r}</div>
+              <div class="pinyin">${escapeText(w.r)}</div>
               <button class="speak-btn small" id="speakBack" title="Escuchar pronunciación">${speakerSVG()}</button>
             </div>` : `
             <button class="speak-btn small" id="speakBack" title="Escuchar pronunciación" style="margin-top:-4px;">${speakerSVG()}</button>
             `}
-            <div class="meaning">${w.es}</div>
-            <div class="usage">${w.use}</div>
-            ${w.mn ? `<div class="mnemonic"><span class="mnemonic-label">Cómo recordarlo</span>${w.mn}</div>` : ''}
+            <div class="meaning">${escapeText(w.es)}</div>
+            <div class="usage">${escapeText(w.use)}</div>
+            ${w.mn ? `<div class="mnemonic"><span class="mnemonic-label">Cómo recordarlo</span>${escapeText(w.mn)}</div>` : ''}
           </div>
           ${!flipped ? '<div class="flip-hint">Tocá la tarjeta para revelar</div>' : ''}
         </div>
@@ -1342,15 +1349,30 @@ function renderStudy(){
   });
 }
 
-function handleGrade(q){
-  if(!currentCard || !flipped) return;
-  const ls = activeState();
-  if(currentCard.status === "new"){
-    resetNewCounterIfNewDay(ls);
-    ls.newIntroducedToday.count += 1;
+async function handleGrade(q){
+  if(!currentCard || !flipped || cloudBusy || !account || !cloudReady) return;
+  const uid=account.id, rev=authRevision, code=state.activeLanguage, card=currentCard;
+  const word=LANGS[code].vocab[card.id];
+  if(!word?.uuid) return;
+  cloudBusy=true; setCloudStatus('Guardando respuesta…');
+  document.querySelectorAll('#gradesEl button').forEach(b=>b.disabled=true);
+  try {
+    const {data,error}=await db.rpc('grade_shared_card',{p_vocabulary_id:word.uuid,p_rating:({0:1,3:2,4:3,5:4})[q],p_expected_reviewed_at:card.reviewedAt || null});
+    if(rev!==authRevision || account?.id!==uid) return;
+    if(error) throw error;
+    const row=Array.isArray(data)?data[0]:data;
+    if(!row?.id) throw Error('No se recibió la confirmación del servidor.');
+    applyCloudRow(row); recountNew(); save();
+    if(state.activeLanguage===code){ refreshQueue(); renderList(); }
+    setCloudStatus('Progreso guardado en la nube');
+  } catch(err){
+    if(rev!==authRevision || account?.id!==uid) return;
+    // A failed response may have been committed. Refresh before another attempt.
+    cloudBusy=false;
+    await syncProgress('No se pudo confirmar la respuesta. Progreso actualizado; revisa la tarjeta.');
+  } finally{
+    if(rev===authRevision && account?.id===uid){cloudBusy=false;document.querySelectorAll('#gradesEl button').forEach(b=>b.disabled=false);}
   }
-  gradeCard(currentCard, q);
-  sessionQueue.shift(); nextCard(); renderList();
 }
 
 /* ============================================================
@@ -1386,8 +1408,8 @@ function renderList(){
       <div class="word-row">
         <span class="idx">${String(c.id+1).padStart(3,"0")}</span>
         <div>
-          <div class="hz ${L.fontClass}">${w.t}</div>
-          <div class="py-es">${w.r} · ${w.es}</div>
+          <div class="hz ${L.fontClass}">${escapeText(w.t)}</div>
+          <div class="py-es">${escapeText(w.r)} · ${escapeText(w.es)}</div>
         </div>
         <button class="speak-btn small" data-speak-idx="${c.id}" title="Escuchar">${speakerSVG()}</button>
         <span class="badge ${c.status}">${{new:"nueva", learning:"aprendiendo", review:"repaso", mastered:"dominada"}[c.status]}</span>
@@ -1440,6 +1462,7 @@ function renderCompatBanner(){
 }
 
 function updateNotifStatusUI(){
+  notifStatusEl.textContent="Web Push aún no está disponible en esta beta.";notifStatusEl.className="notif-status default";return;
   if(!("Notification" in window)){
     notifStatusEl.textContent = "Este navegador no soporta notificaciones.";
     notifStatusEl.className = "notif-status denied";
@@ -1456,9 +1479,9 @@ function renderLangSummary(){
   el.innerHTML = LANG_ORDER.map(code=>{
     const ls = state.languages[code];
     const L = LANGS[code];
-    return `<div class="item ${ls.notifEnabled ? '' : 'off'}">
+    return `<div class="item off">
       <div class="lbl">${L.sublabel}</div>
-      <div class="val">${ls.notifEnabled ? ls.reminderTime : '—'}</div>
+      <div class="val">—</div>
     </div>`;
   }).join("");
 }
@@ -1519,6 +1542,7 @@ function checkNotifications(){
    ============================================================ */
 const langReminderTime = document.getElementById("langReminderTime");
 const langNotifToggle = document.getElementById("langNotifToggle");
+for(const id of ['langNotifToggle','langReminderTime','btnEnableNotif','btnTestNotif'])document.getElementById(id).disabled=true;
 const newPerDayValue = document.getElementById("newPerDayValue");
 const etaText = document.getElementById("etaText");
 const toggleReadingFront = document.getElementById("toggleReadingFront");
@@ -1529,7 +1553,7 @@ async function renderSettings(){
 
   renderLangSummary();
   langReminderTime.value = ls.reminderTime;
-  langNotifToggle.checked = ls.notifEnabled;
+  langNotifToggle.checked = false;
   newPerDayValue.textContent = ls.newPerDay;
   toggleReadingFront.checked = ls.showReadingFront;
 
@@ -1583,31 +1607,31 @@ function updateEta(){
 langReminderTime.addEventListener("change", ()=>{ activeState().reminderTime = langReminderTime.value; save(); renderLangSummary(); });
 langNotifToggle.addEventListener("change", ()=>{ activeState().notifEnabled = langNotifToggle.checked; save(); renderLangSummary(); });
 
-document.getElementById("stepMinus").addEventListener("click", ()=>{
-  const ls = activeState();
-  ls.newPerDay = Math.max(1, ls.newPerDay - 1);
-  save(); newPerDayValue.textContent = ls.newPerDay; updateEta(); refreshQueue(); renderStats();
-});
-document.getElementById("stepPlus").addEventListener("click", ()=>{
-  const ls = activeState();
-  const L = activeLang();
-  ls.newPerDay = Math.min(L.vocab.length, ls.newPerDay + 1);
-  save(); newPerDayValue.textContent = ls.newPerDay; updateEta(); refreshQueue(); renderStats();
-});
+async function changeDailyLimit(delta){
+  if(cloudBusy || !account || !cloudReady) return;
+  const uid=account.id, rev=authRevision, code=state.activeLanguage, ls=activeState();
+  const next=Math.min(LANGS[code].vocab.length,Math.max(1,ls.newPerDay+delta));
+  cloudBusy=true;
+  try{
+    const {error}=await db.from('user_languages').update({new_cards_per_day:next}).eq('user_id',uid).eq('language_code',code);
+    if(error) throw error;
+    if(rev!==authRevision) return;
+    ls.newPerDay=next; const pref=accountLanguages.find(r=>r.language_code===code);if(pref)pref.new_cards_per_day=next; save();
+    if(state.activeLanguage===code){newPerDayValue.textContent=next;updateEta();refreshQueue();renderStats();}
+    setCloudStatus('Preferencia guardada en la nube');
+  }catch(e){if(rev===authRevision)setCloudStatus('No se pudo guardar el límite. Intenta de nuevo.',true);}
+  finally{if(rev===authRevision)cloudBusy=false;}
+}
+document.getElementById('stepMinus').onclick=()=>changeDailyLimit(-1);
+document.getElementById('stepPlus').onclick=()=>changeDailyLimit(1);
 
 toggleReadingFront.addEventListener("change", ()=>{
   activeState().showReadingFront = toggleReadingFront.checked;
   save(); renderStudy();
 });
 
-document.getElementById("btnReset").addEventListener("click", ()=>{
-  const L = activeLang();
-  if(confirm(`¿Seguro? Esto borra todo tu progreso de ${L.sublabel.toLowerCase()}. Los otros idiomas no se ven afectados.`)){
-    state.languages[state.activeLanguage] = defaultLangState(state.activeLanguage);
-    save(); refreshQueue(); renderStats(); renderList(); renderSettings();
-  }
-});
-
+document.getElementById('btnReset').disabled=true;
+document.getElementById('btnReset').textContent='Reinicio en la nube (próximamente)';
 /* ============================================================
    NAV / TABS
    ============================================================ */
@@ -1698,7 +1722,7 @@ $("authForm").onsubmit = async e => {
   finally{ $("authSubmit").disabled = false; }
 };
 function clearAccount(){
-  accountStorageKey = null; loadedUserId = null; selectedLanguages = []; profile = null; accountLanguages = [];
+  accountStorageKey = null; loadedUserId = null; selectedLanguages = []; profile = null; accountLanguages = []; cloudReady=false;cloudBusy=false;studyTimezone=null;migrationFloors={};
   state = defaultState(); sessionQueue = []; currentCard = null; flipped = false; shadowIndex = 0;
   try{ resetShadowPlayback(); window.speechSynthesis?.cancel(); }catch(e){}
 }
@@ -1710,24 +1734,109 @@ async function logout(){
   ++authRevision; account = null; clearAccount(); authScreen("login");
 }
 $("appLogout").onclick = logout; $("gateLogout").onclick = logout; $("gateRetry").onclick = () => location.reload();
+const originalVocab=Object.fromEntries(LANG_ORDER.map(c=>[c,LANGS[c].vocab]));
+let cloudBusy=false, cloudReady=false;
+let migrationFloors={};
+function setCloudStatus(text,error=false){const el=$('syncStatus');el.textContent=text;el.style.color=error?'var(--danger)':'var(--text-soft)';}
+function applyCloudRow(row){
+  const code=row.language_code, vocab=LANGS[code]?.vocab;
+  if(!vocab) return;
+  const idx=vocab.findIndex(w=>w.uuid===row.vocabulary_id);
+  if(idx<0) return;
+  Object.assign(state.languages[code].cards[idx],{status:row.status,ef:Number(row.ease_factor),n:row.repetitions,interval:row.interval_days,due:row.due_on || row.due_at.slice(0,10),reviewedAt:row.last_reviewed_at,firstOn:row.first_reviewed_on});
+}
+function recountNew(){
+  const today=todayISO();
+  for(const code of LANG_ORDER){const ls=state.languages[code];const count=ls.cards.filter(c=>c.firstOn===today).length;
+    const floor=migrationFloors[code];ls.newIntroducedToday={date:today,count:count+(floor?.date===today?floor.count:0)};}
+}
+async function loadCatalog(){
+  const {data,error}=await db.from('vocabulary').select('id,language_code,legacy_id,word,reading,translation,category,usage_notes,mnemonic').order('legacy_id');
+  if(error) throw error;
+  const mapped={};
+  for(const code of LANG_ORDER){
+    const rows=data.filter(r=>r.language_code===code && Number.isInteger(r.legacy_id));
+    // This beta supports the original numbered catalog, plus appended numbered entries.
+    if(rows.length<originalVocab[code].length || rows.some((r,i)=>r.legacy_id!==i))throw Error('Catálogo incompleto o identificadores no consecutivos: '+code);
+    if(originalVocab[code].some((w,i)=>rows[i].word!==w.t))throw Error('El catálogo no coincide con los identificadores originales: '+code);
+    mapped[code]=rows.map(r=>({uuid:r.id,t:r.word,r:r.reading||'',es:r.translation,cat:r.category||'',use:r.usage_notes||'',mn:r.mnemonic||''}));
+  }
+  return mapped;
+}
+async function importLocalBeta(uid,rev){
+  const key='idiomas_beta02_imported_'+uid;
+  if(localStorage.getItem(key))return;
+  const raw=localStorage.getItem('idiomas_beta_v1_'+uid);
+  if(!raw){localStorage.setItem(key,'1');return;}
+  const legacy=JSON.parse(raw), rows=[];
+  for(const code of LANG_ORDER){const ls=legacy.languages?.[code];if(!ls || !Array.isArray(ls.cards))continue;
+    for(const c of ls.cards){const word=LANGS[code].vocab[c.id];
+      if(!word || !['learning','review','mastered'].includes(c.status) || !/^\d{4}-\d{2}-\d{2}$/.test(c.due))continue;
+      rows.push({user_id:uid,language_code:code,vocabulary_id:word.uuid,status:c.status,ease_factor:c.ef,repetitions:c.n,interval_days:c.interval,due_on:c.due,due_at:new Date(c.due+'T00:00:00').toISOString()});
+    }
+    if(ls.newIntroducedToday?.date===todayISO())migrationFloors[code]=ls.newIntroducedToday;
+  }
+  if(rev!==authRevision)throw Error('Sesión cambiada');
+  if(rows.length){const {error}=await db.from('user_progress').upsert(rows,{onConflict:'user_id,vocabulary_id',ignoreDuplicates:true});if(error)throw error;}
+  if(rev!==authRevision)throw Error('Sesión cambiada');
+  localStorage.setItem(key,'1');
+  localStorage.setItem('idiomas_beta02_floor_'+uid,JSON.stringify(migrationFloors));
+}
+async function fetchProgress(uid){
+  const {data,error}=await db.from('user_progress').select('id,language_code,vocabulary_id,status,ease_factor,repetitions,interval_days,due_on,due_at,last_reviewed_at,first_reviewed_on').eq('user_id',uid).order('id');
+  if(error)throw error;
+  return data;
+}
+function replaceCloudProgress(rows){
+  for(const code of LANG_ORDER)state.languages[code].cards=defaultLangState(code).cards;
+  rows.forEach(applyCloudRow);recountNew();
+}
+async function prepareCloud(uid,rev){
+  const mapped=await loadCatalog();if(rev!==authRevision)return false;
+  for(const code of LANG_ORDER)LANGS[code].vocab=mapped[code];
+  state=localAccountState(uid);accountStorageKey='idiomas_beta_v2_'+uid;
+  try{migrationFloors=JSON.parse(localStorage.getItem('idiomas_beta02_floor_'+uid)||'{}');}catch(e){migrationFloors={};}
+  await importLocalBeta(uid,rev);
+  const rows=await fetchProgress(uid);if(rev!==authRevision)return false;
+  for(const r of accountLanguages)if(state.languages[r.language_code])state.languages[r.language_code].newPerDay=r.new_cards_per_day??8;
+  replaceCloudProgress(rows);cloudReady=true;loadedUserId=uid;save();return true;
+}
+async function syncProgress(note='Progreso actualizado desde Supabase'){
+  if(cloudBusy || !account || !cloudReady)return;
+  const uid=account.id,rev=authRevision;cloudBusy=true;setCloudStatus('Sincronizando…');
+  try{
+    const [rows, prefs]=await Promise.all([fetchProgress(uid),db.from('user_languages').select('language_code,level,is_active,new_cards_per_day').eq('user_id',uid)]);if(rev!==authRevision)return;
+    if(prefs.error)throw prefs.error;accountLanguages=prefs.data;
+    for(const r of accountLanguages)if(state.languages[r.language_code])state.languages[r.language_code].newPerDay=r.new_cards_per_day;
+    replaceCloudProgress(rows);save();refreshQueue();renderList();setCloudStatus(note);
+  }catch(err){if(rev===authRevision){setCloudStatus('Sin conexión o error de sincronización. Pulsa Sincronizar antes de continuar.',true);cloudReady=false;}}
+  finally{if(rev===authRevision)cloudBusy=false;}
+}
+$('syncNow').onclick=()=>{if(!cloudReady){location.reload();return;}syncProgress();};
 function localAccountState(uid){
   const fresh = defaultState();
   try{
-    const raw = localStorage.getItem("idiomas_beta_v1_"+uid);
+    const raw = localStorage.getItem("idiomas_beta_v2_"+uid) || localStorage.getItem("idiomas_beta_v1_"+uid);
     if(!raw) return fresh;
     const v = JSON.parse(raw);
     for(const code of LANG_ORDER){
       const ls = v.languages?.[code];
-      if(ls && Array.isArray(ls.cards) && ls.cards.length===LANGS[code].vocab.length && ls.cards.every((c,i)=>c.id===i)) fresh.languages[code] = {...fresh.languages[code],...ls};
+      if(ls) fresh.languages[code] = {...fresh.languages[code],...ls,cards:fresh.languages[code].cards};
     }
     if(LANGS[v.activeLanguage]) fresh.activeLanguage=v.activeLanguage;
   }catch(e){ console.warn("No se pudo cargar el progreso beta local",e); }
   return fresh;
 }
-function showStudy(){
+async function showStudy(){
   selectedLanguages = accountLanguages.filter(r=>r.is_active && LANGS[r.language_code]).map(r=>r.language_code);
   if(!selectedLanguages.length){ showOnboarding(false); return; }
-  if(loadedUserId !== account.id){ state = localAccountState(account.id); accountStorageKey = "idiomas_beta_v1_"+account.id; loadedUserId = account.id; }
+  if(loadedUserId !== account.id){
+    const uid=account.id,rev=authRevision;showGate('authLoading');message('Cargando catálogo y progreso…');
+    try{if(!await prepareCloud(uid,rev))return;}
+    catch(e){if(rev===authRevision){message('No se pudo cargar el progreso. '+authError(e),'error');$('gateRetry').hidden=false;}return;}
+  }
+  for(const r of accountLanguages)if(state.languages[r.language_code])state.languages[r.language_code].newPerDay=r.new_cards_per_day??8;
+  setCloudStatus(cloudReady?'Progreso sincronizado':'Pulsa Sincronizar para volver a conectar',!cloudReady);
   if(!selectedLanguages.includes(state.activeLanguage)) state.activeLanguage = selectedLanguages[0];
   $("accountLabel").textContent = profile?.display_name || account.email || "Mi cuenta";
   $("accountGate").hidden = true; $("learningApp").hidden = false; message("");
@@ -1749,7 +1858,7 @@ function showOnboarding(edit){
   }).join("");
   for(const code of LANG_ORDER) $("choose-"+code).onchange = e=> {$("level-"+code).disabled = !e.target.checked;};
 }
-$("editLanguages").onclick = () => showOnboarding(true);
+$("editLanguages").onclick = () => {if(!cloudBusy)showOnboarding(true);};
 $("onboardCancel").onclick = () => showStudy();
 $("onboardForm").onsubmit = async e=>{
   e.preventDefault(); if(!account || savingLanguages) return;
@@ -1759,11 +1868,11 @@ $("onboardForm").onsubmit = async e=>{
   savingLanguages = true; $("onboardSave").disabled = true; $("onboardCancel").disabled = true; message("Guardando tu selección…");
   try{
     const rows = LANG_ORDER.filter(c=>chosen.includes(c)||accountLanguages.some(r=>r.language_code===c)).map(c=>({user_id:uid,language_code:c,is_active:chosen.includes(c),level:$("level-"+c).value}));
-    const {data,error} = await db.from("user_languages").upsert(rows,{onConflict:"user_id,language_code"}).select("language_code,level,is_active");
+    const {data,error} = await db.from("user_languages").upsert(rows,{onConflict:"user_id,language_code"}).select("language_code,level,is_active,new_cards_per_day");
     if(error) throw error; if(rev!==authRevision) return;
-    const {data:updated,error:err2} = await db.from("profiles").update({daily_goal_minutes:Number($("onboardGoal").value),onboarding_completed:true,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Mexico_City"}).eq("user_id",uid).select("display_name,daily_goal_minutes,onboarding_completed").single();
+    const {data:updated,error:err2} = await db.from("profiles").update({daily_goal_minutes:Number($("onboardGoal").value),onboarding_completed:true,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Mexico_City"}).eq("user_id",uid).select("display_name,daily_goal_minutes,onboarding_completed,timezone").single();
     if(err2) throw err2; if(rev!==authRevision) return;
-    accountLanguages = data; profile=updated; showStudy();
+    accountLanguages = data; profile=updated; studyTimezone=profile.timezone; await showStudy();
   }catch(err){ if(rev===authRevision) message(authError(err),"error"); }
   finally{ savingLanguages=false; $("onboardSave").disabled=false; $("onboardCancel").disabled=false; }
 };
@@ -1776,13 +1885,13 @@ async function handleSession(event,session){
   const rev=++authRevision; clearAccount(); account=session.user; showGate("authLoading"); message("");
   try{
     const [p,l] = await Promise.all([
-      db.from("profiles").select("display_name,daily_goal_minutes,onboarding_completed").eq("user_id",account.id).single(),
-      db.from("user_languages").select("language_code,level,is_active").eq("user_id",account.id)
+      db.from("profiles").select("display_name,daily_goal_minutes,onboarding_completed,timezone").eq("user_id",account.id).single(),
+      db.from("user_languages").select("language_code,level,is_active,new_cards_per_day").eq("user_id",account.id)
     ]);
     if(rev!==authRevision) return;
     if(p.error) throw p.error; if(l.error) throw l.error;
-    profile=p.data; accountLanguages=l.data || [];
-    if(profile.onboarding_completed && accountLanguages.some(r=>r.is_active && LANGS[r.language_code])) showStudy(); else showOnboarding(false);
+    profile=p.data; studyTimezone=profile.timezone; accountLanguages=l.data || [];
+    if(profile.onboarding_completed && accountLanguages.some(r=>r.is_active && LANGS[r.language_code])) await showStudy(); else showOnboarding(false);
   }catch(err){ if(rev!==authRevision) return; showGate("authLoading"); message("No se pudo cargar tu perfil. " + authError(err),"error"); $("gateRetry").hidden=false; }
 }
 try{
