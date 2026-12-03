@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Idiomas · Beta 0.2</title>
+<title>Idiomas · Beta 0.3</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0B0C10">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
 <style>
@@ -291,7 +294,7 @@
 </main>
 <div class="wrap" id="learningApp" hidden>
   <div class="account-bar"><span id="accountLabel"></span><button class="btn secondary" id="editLanguages">Mis idiomas</button><button class="btn secondary" id="appLogout">Salir</button></div>
-  <p class="caption" style="margin:0 0 8px;">Beta 0.2 · Progreso en Supabase. Las notificaciones push todavía no están disponibles.</p>
+  <p class="caption" style="margin:0 0 8px;">Beta 0.3 · Progreso en Supabase y recordatorios Web Push.</p>
   <div class="row-between" style="margin-bottom:16px;"><span id="syncStatus" class="caption" style="margin:0;" role="status">Preparando sincronización…</span><button class="btn secondary" id="syncNow">Sincronizar</button></div>
 
   <header class="top">
@@ -376,18 +379,18 @@
 
   <section id="view-settings" class="view">
 
-    <div class="section-gap" hidden>
+    <div class="section-gap">
       <div class="eyebrow">Notificaciones</div>
       <div class="settings-card">
         <div class="lang-summary" id="langSummary"></div>
         <div id="compatBanner" class="notif-status denied" style="display:none;"></div>
         <div id="notifStatus" class="notif-status default">Comprobando permiso…</div>
-        <button class="btn block" id="btnEnableNotif">Activar notificaciones</button>
+        <button class="btn block" id="btnEnableNotif">Activar notificaciones en este dispositivo</button><button class="btn secondary block" id="btnDisablePush" style="margin-top:8px;">Desactivar este dispositivo</button>
       </div>
       <p class="caption">El permiso es único para toda la app. Cada idioma abajo tiene su propio horario y se puede apagar sin afectar a los otros.</p>
     </div>
 
-    <div class="section-gap" hidden>
+    <div class="section-gap">
       <div class="eyebrow">Recordatorio — <span id="remindLangLabel">chino</span></div>
       <div class="settings-card">
         <div class="row-between">
@@ -399,7 +402,7 @@
           <input type="time" id="langReminderTime" value="08:00">
         </div>
       </div>
-      <p class="caption">Los recordatorios se habilitarán cuando esté implementado Web Push.</p>
+      <p class="caption">Horario de tu cuenta. Los avisos programados requieren que Cron esté activo; prueba el dispositivo primero. Zona horaria: <span id="pushTimezone">—</span>.</p>
       <button class="btn secondary block" id="btnTestNotif" style="margin-top:-8px; margin-bottom:22px;">Probar notificación de <span id="testLangLabel">chino</span></button>
     </div>
 
@@ -1424,125 +1427,112 @@ function renderList(){
 /* ============================================================
    NOTIFICACIONES — por idioma, vía Service Worker
    ============================================================ */
-const hasSW = "serviceWorker" in navigator;
-const isSecureCtx = window.isSecureContext;
-const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-let swRegistration = null;
-
-async function initServiceWorker(){
-  if(!hasSW || !isSecureCtx) return;
-  try{ swRegistration = await navigator.serviceWorker.register("./sw.js"); }
-  catch(e){ console.error("No se pudo registrar el service worker.", e); swRegistration = null; }
-}
-
-async function notifyUser(title, body){
-  if(!("Notification" in window) || Notification.permission !== "granted") return;
-  try{
-    if(swRegistration){ await swRegistration.showNotification(title, { body }); }
-    else if(hasSW && isSecureCtx){ const reg = await navigator.serviceWorker.ready; await reg.showNotification(title, { body }); }
-    else { new Notification(title, { body }); }
-  }catch(e){ console.error("No se pudo mostrar la notificación.", e); }
-}
-
-const notifStatusEl = document.getElementById("notifStatus");
-const compatBannerEl = document.getElementById("compatBanner");
-
+const hasSW='serviceWorker' in navigator;
+const isSecureCtx=window.isSecureContext;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const vapidKey='BDndQl3qwkhw9UoWvpbdC3lnfAz_WxakEQdSxEnFwCGxeb1sJqT4Vx5f8gL5_hJ6YNYfQtJGlmcgSMC3o4JXgVg';
+const vapidBytes=Uint8Array.from(atob(vapidKey.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+let swRegistration=null,pushRegistered=false,pushBusy=false,prefsReady=false,pushMessage='',pushError=false;
+const notifStatusEl=document.getElementById('notifStatus');
+const compatBannerEl=document.getElementById('compatBanner');
+function pushSupported(){return isSecureCtx&&hasSW&&'PushManager' in window&&'Notification' in window&&(!isIOS||isStandalone);}
 function renderCompatBanner(){
-  const msgs = [];
-  if(!isSecureCtx){
-    msgs.push("Esta página no se está sirviendo por HTTPS (por ejemplo, se abrió como archivo local). Sin una URL https, las notificaciones no pueden activarse — es una restricción del sistema.");
-  } else if(!hasSW){
-    msgs.push("Tu navegador no soporta service workers, así que las notificaciones no van a funcionar en este dispositivo.");
-  } else if(isIOS && !isStandalone){
-    msgs.push("Estás en iPhone/iPad pero abriste esto en una pestaña normal. En iOS las notificaciones solo funcionan agregando esta página a tu pantalla de inicio y abriéndola desde ese ícono.");
-  }
-  if(msgs.length){ compatBannerEl.style.display = "block"; compatBannerEl.innerHTML = msgs.map(m=>`<p style="margin:0;">${m}</p>`).join(""); }
-  else{ compatBannerEl.style.display = "none"; }
+ const msg=pushSupported()?'':isIOS&&!isStandalone?'En iPhone, agrega la versión beta a la pantalla de inicio y ábrela desde su icono. Requiere iOS 16.4 o posterior.':'Este navegador no admite Web Push o no está en un contexto seguro.';
+ compatBannerEl.textContent=msg;compatBannerEl.style.display=msg?'block':'none';
 }
-
 function updateNotifStatusUI(){
-  notifStatusEl.textContent="Web Push aún no está disponible en esta beta.";notifStatusEl.className="notif-status default";return;
-  if(!("Notification" in window)){
-    notifStatusEl.textContent = "Este navegador no soporta notificaciones.";
-    notifStatusEl.className = "notif-status denied";
-    return;
-  }
-  const perm = Notification.permission;
-  if(perm === "granted"){ notifStatusEl.textContent = "Notificaciones activadas."; notifStatusEl.className = "notif-status granted"; }
-  else if(perm === "denied"){ notifStatusEl.textContent = "Notificaciones bloqueadas — activalas desde la configuración del navegador."; notifStatusEl.className = "notif-status denied"; }
-  else{ notifStatusEl.textContent = "Notificaciones no activadas todavía."; notifStatusEl.className = "notif-status default"; }
+ const perm='Notification' in window?Notification.permission:'unsupported';
+ notifStatusEl.textContent=pushMessage||(pushRegistered?'Dispositivo registrado para Web Push.':perm==='denied'?'Permiso bloqueado. Revisa los ajustes de notificaciones del dispositivo.':!swRegistration?'Preparando servicio push…':'Activa este dispositivo para recibir recordatorios.');
+ notifStatusEl.className='notif-status '+(pushError||perm==='denied'?'denied':pushRegistered?'granted':'default');
+ document.getElementById('btnEnableNotif').disabled=pushBusy||!account||!swRegistration||!pushSupported()||perm==='denied'||pushRegistered;
+ document.getElementById('btnDisablePush').disabled=pushBusy||!account||!pushRegistered;
+ document.getElementById('btnTestNotif').disabled=pushBusy||!pushRegistered;
+ document.getElementById('langNotifToggle').disabled=pushBusy||!prefsReady;
+ document.getElementById('langReminderTime').disabled=pushBusy||!prefsReady;
 }
-
 function renderLangSummary(){
-  const el = document.getElementById("langSummary");
-  el.innerHTML = LANG_ORDER.map(code=>{
-    const ls = state.languages[code];
-    const L = LANGS[code];
-    return `<div class="item off">
-      <div class="lbl">${L.sublabel}</div>
-      <div class="val">—</div>
-    </div>`;
-  }).join("");
+ document.getElementById('langSummary').innerHTML=LANG_ORDER.filter(c=>selectedLanguages.includes(c)).map(code=>{const ls=state.languages[code];return `<div class="item ${ls.notifEnabled?'':'off'}"><div class="lbl">${LANGS[code].sublabel}</div><div class="val">${prefsReady&&ls.notifEnabled?ls.reminderTime:'—'}</div></div>`;}).join('');
 }
-
-document.getElementById("btnEnableNotif").addEventListener("click", async ()=>{
-  if(!("Notification" in window)) return;
-  await initServiceWorker();
-  Notification.requestPermission().then(updateNotifStatusUI);
-});
-
-document.getElementById("btnTestNotif").addEventListener("click", ()=>{
-  const L = activeLang();
-  if(Notification.permission === "granted"){
-    notifyUser(`Hora de ${L.sublabel.toLowerCase()}`, `Así se ve un recordatorio de ${L.sublabel.toLowerCase()}.`);
-  } else { alert("Primero activá las notificaciones."); }
-});
-
-document.getElementById("btnTestVoice").addEventListener("click", ()=>{
-  const L = activeLang();
-  speak(L.vocab[0].t, state.activeLanguage);
-});
-
-let lastAdHocNotifyTs = 0;
-
-function checkNotifications(){
-  if(!("Notification" in window) || Notification.permission !== "granted") return;
-  const now = new Date();
-  const currentHM = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-  const today = todayISO();
-
-  LANG_ORDER.forEach(code=>{
-    const ls = state.languages[code];
-    if(!ls.notifEnabled) return;
-    if(currentHM === ls.reminderTime && ls.lastNotifiedDate !== today){
-      const due = getDueReviews(code).length + getAvailableNewCards(code).length;
-      if(due > 0){
-        const name = LANGS[code].sublabel.toLowerCase();
-        notifyUser(`Hora de ${name}`, `${due} palabra${due===1?"":"s"} de ${name} te esperan.`);
-      }
-      ls.lastNotifiedDate = today;
-      save();
-    }
-  });
-
-  if(document.hidden){
-    const totalDue = LANG_ORDER.reduce((sum, code) => sum + getDueReviews(code).length, 0);
-    const nowTs = Date.now();
-    if(totalDue > 0 && nowTs - lastAdHocNotifyTs > 30*60*1000){
-      notifyUser("Tarjetas listas para repasar", `${totalDue} palabra${totalDue===1?"":"s"} esperando repaso.`);
-      lastAdHocNotifyTs = nowTs;
-    }
+async function initPush(){
+ const uid=account?.id,rev=authRevision;if(!uid)return;
+ prefsReady=false;pushRegistered=false;pushMessage='';pushError=false;updateNotifStatusUI();
+ try{
+  const {data,error}=await db.from('notification_settings').select('language_code,enabled,reminder_time').eq('user_id',uid);if(error)throw error;if(rev!==authRevision)return;
+  for(const code of LANG_ORDER){const r=data.find(x=>x.language_code===code);state.languages[code].notifEnabled=!!r?.enabled;state.languages[code].reminderTime=r?.reminder_time?.slice(0,5)||LANGS[code].defaultTime;}
+  prefsReady=true;renderReminderFields();
+  if(!pushSupported())return;
+  const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+  // Wait for this registration, not the original app's wider scope.
+  if(!reg.active || reg.active.state!=='activated')await new Promise((resolve,reject)=>{const start=Date.now();const timer=setInterval(()=>{if(reg.active?.state==='activated'){clearInterval(timer);resolve();}else if(Date.now()-start>12000){clearInterval(timer);reject(Error('Service Worker no activado. Recarga la página.'));}},100);});
+  if(rev!==authRevision)return;
+  if(!reg.scope.endsWith('/idiomas/beta/'))throw Error('El Service Worker de la beta no está activo. Recarga la aplicación.');
+  swRegistration=reg;
+  const sub=await reg.pushManager.getSubscription();if(rev!==authRevision)return;
+  if(sub){const {data:row,error:e}=await db.from('push_subscriptions').select('id,is_active').eq('user_id',uid).eq('endpoint',sub.endpoint).maybeSingle();if(e)throw e;if(rev!==authRevision)return;pushRegistered=!!row?.is_active&&Notification.permission==='granted';
+    if(!pushRegistered){await sub.unsubscribe();} // Do not reuse a subscription tied to another account.
   }
+ }catch(e){if(rev===authRevision){pushMessage='No se pudo preparar Web Push. '+(e.message||'Reintenta.');pushError=true;}}
+ finally{if(rev===authRevision)updateNotifStatusUI();}
 }
-// Beta: no hay recordatorios activos hasta implementar Web Push.
+function renderReminderFields(){renderLangSummary();document.getElementById('langReminderTime').value=activeState().reminderTime;document.getElementById('langNotifToggle').checked=prefsReady&&activeState().notifEnabled;updateNotifStatusUI();}
+async function enablePush(){
+ if(!account||!swRegistration||pushBusy||!pushSupported())return;
+ const uid=account.id,rev=authRevision,reg=swRegistration;pushBusy=true;pushMessage='Registrando dispositivo…';pushError=false;updateNotifStatusUI();let sub;
+ try{
+  // Must be invoked directly by the click, before awaiting unrelated work (iOS).
+  sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes});
+  if(rev!==authRevision){await sub.unsubscribe();return;}
+  const keys=sub.toJSON().keys;if(!keys?.p256dh||!keys.auth)throw Error('Suscripción sin claves de cifrado.');
+  const {error}=await db.from('push_subscriptions').upsert({user_id:uid,endpoint:sub.endpoint,p256dh:keys.p256dh,auth_key:keys.auth,is_active:true,device_name:isIOS?'iPhone/iPad':'Navegador web'},{onConflict:'endpoint'});if(error)throw error;
+  if(rev!==authRevision){await sub.unsubscribe();return;}pushRegistered=true;pushMessage='Dispositivo registrado. Configura el horario de tus idiomas o envía una prueba.';
+ }catch(e){if(sub)try{await sub.unsubscribe();}catch{}if(rev===authRevision){pushRegistered=false;pushError=true;pushMessage='No se pudo activar: '+(e.message||'verifica permisos.');}}
+ finally{if(rev===authRevision){pushBusy=false;updateNotifStatusUI();}}
+}
+async function detachPush(){
+ if(!account||!hasSW)return;
+ const reg=swRegistration||await navigator.serviceWorker.getRegistration('./');
+ if(!reg||!reg.scope.endsWith('/idiomas/beta/'))return;
+ const sub=await reg.pushManager.getSubscription();if(!sub)return;
+ const endpoint=sub.endpoint;
+ // Unsubscribe locally first; a stale database entry cannot then deliver to this device.
+ const ok=await sub.unsubscribe();if(!ok&&await reg.pushManager.getSubscription())throw Error('No se pudo cancelar la suscripción.');
+ const {error}=await db.from('push_subscriptions').delete().eq('user_id',account.id).eq('endpoint',endpoint);
+ if(error)console.warn('Suscripción local cancelada; limpieza remota pendiente');
+ pushRegistered=false;
+}
+async function disablePush(){if(pushBusy)return;const rev=authRevision;pushBusy=true;updateNotifStatusUI();try{await detachPush();pushMessage='Dispositivo desactivado. Tus horarios se conservan.';pushError=false;}catch(e){pushMessage=e.message;pushError=true;}finally{if(rev===authRevision){pushBusy=false;updateNotifStatusUI();}}}
+async function testPush(){
+ if(pushBusy||!pushRegistered||!account)return;
+ const rev=authRevision,uid=account.id,lang=state.activeLanguage;pushBusy=true;pushMessage='Enviando prueba desde Supabase…';pushError=false;updateNotifStatusUI();
+ try{const sub=await swRegistration.pushManager.getSubscription();const {data:{session}}=await db.auth.getSession();if(!sub||session?.user.id!==uid||rev!==authRevision)throw Error('Vuelve a registrar este dispositivo.');
+ const response=await fetch(SUPABASE_URL+'/functions/v1/send-reminders',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLIC_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'test',endpoint:sub.endpoint,language:lang})});
+ const body=await response.json();if(!response.ok)throw Error(body.error||'Error HTTP '+response.status);if(rev!==authRevision)return;pushMessage='El servicio push aceptó el envío. Comprueba si llegó la notificación.';
+ }catch(e){if(rev===authRevision){pushError=true;pushMessage=e.message;}}
+ finally{if(rev===authRevision){pushBusy=false;updateNotifStatusUI();}}
+}
+async function saveReminder(){
+ if(!account||!prefsReady||pushBusy)return;
+ const rev=authRevision,uid=account.id,code=state.activeLanguage,enabled=document.getElementById('langNotifToggle').checked,time=document.getElementById('langReminderTime').value;
+ if(!/^\d{2}:\d{2}$/.test(time)){renderReminderFields();return;}
+ pushBusy=true;pushMessage='Guardando horario…';pushError=false;updateNotifStatusUI();
+ try{const {error}=await db.from('notification_settings').upsert({user_id:uid,language_code:code,enabled,reminder_time:time},{onConflict:'user_id,language_code'});if(error)throw error;if(rev!==authRevision)return;state.languages[code].notifEnabled=enabled;state.languages[code].reminderTime=time;save();pushMessage='Horario guardado en Supabase.';}
+ catch(e){if(rev===authRevision){pushError=true;pushMessage='No se guardó el horario: '+e.message;}}
+ finally{if(rev===authRevision){pushBusy=false;renderReminderFields();}}
+}
+document.getElementById('btnEnableNotif').onclick=enablePush;
+document.getElementById('btnDisablePush').onclick=disablePush;
+document.getElementById('btnTestNotif').onclick=testPush;
+document.getElementById('btnTestVoice').onclick=()=>speak(activeLang().vocab[0].t,state.activeLanguage);
+function openPushLanguage(code){if(!account||!selectedLanguages.includes(code))return;state.activeLanguage=code;document.querySelector('.tab-btn[data-view="study"]').click();onLanguageChange();save();}
+if(hasSW)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='OPEN_LANGUAGE')openPushLanguage(e.data.language);});
 
 /* ============================================================
    AJUSTES
    ============================================================ */
 const langReminderTime = document.getElementById("langReminderTime");
 const langNotifToggle = document.getElementById("langNotifToggle");
-for(const id of ['langNotifToggle','langReminderTime','btnEnableNotif','btnTestNotif'])document.getElementById(id).disabled=true;
+
 const newPerDayValue = document.getElementById("newPerDayValue");
 const etaText = document.getElementById("etaText");
 const toggleReadingFront = document.getElementById("toggleReadingFront");
@@ -1553,7 +1543,7 @@ async function renderSettings(){
 
   renderLangSummary();
   langReminderTime.value = ls.reminderTime;
-  langNotifToggle.checked = false;
+  langNotifToggle.checked = prefsReady && ls.notifEnabled;
   newPerDayValue.textContent = ls.newPerDay;
   toggleReadingFront.checked = ls.showReadingFront;
 
@@ -1604,8 +1594,8 @@ function updateEta(){
     : `A este ritmo vas a conocer las ${L.vocab.length} en ${days} día${days===1?"":"s"}.`;
 }
 
-langReminderTime.addEventListener("change", ()=>{ activeState().reminderTime = langReminderTime.value; save(); renderLangSummary(); });
-langNotifToggle.addEventListener("change", ()=>{ activeState().notifEnabled = langNotifToggle.checked; save(); renderLangSummary(); });
+langReminderTime.addEventListener("change", saveReminder);
+langNotifToggle.addEventListener("change", saveReminder);
 
 async function changeDailyLimit(delta){
   if(cloudBusy || !account || !cloudReady) return;
@@ -1722,12 +1712,14 @@ $("authForm").onsubmit = async e => {
   finally{ $("authSubmit").disabled = false; }
 };
 function clearAccount(){
+  pushRegistered=false;pushBusy=false;prefsReady=false;pushMessage="";pushError=false;swRegistration=null;
   accountStorageKey = null; loadedUserId = null; selectedLanguages = []; profile = null; accountLanguages = []; cloudReady=false;cloudBusy=false;studyTimezone=null;migrationFloors={};
   state = defaultState(); sessionQueue = []; currentCard = null; flipped = false; shadowIndex = 0;
   try{ resetShadowPlayback(); window.speechSynthesis?.cancel(); }catch(e){}
 }
 async function logout(){
-  if(!db) return;
+  if(!db || pushBusy) return;
+  try{await detachPush();}catch(e){alert("No se pudo desactivar el dispositivo. "+e.message);return;}
   const {error} = await db.auth.signOut({scope:"local"});
   if(error){ alert("No se pudo cerrar sesión. " + authError(error)); return; }
   recovery = false; sessionStorage.removeItem("idiomas_beta_recovery");
@@ -1843,6 +1835,9 @@ async function showStudy(){
   document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="study"));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-study"));
   onLanguageChange(); save();
+  $("pushTimezone").textContent=profile?.timezone||"UTC";
+  const requested=new URLSearchParams(location.search).get("lang");if(requested){openPushLanguage(requested);const u=new URL(location.href);u.searchParams.delete("lang");history.replaceState(null,"",u.href);}
+  await initPush();
 }
 function showOnboarding(edit){
   editingLanguages = edit; showGate("onboardPanel"); message("");
@@ -1858,7 +1853,7 @@ function showOnboarding(edit){
   }).join("");
   for(const code of LANG_ORDER) $("choose-"+code).onchange = e=> {$("level-"+code).disabled = !e.target.checked;};
 }
-$("editLanguages").onclick = () => {if(!cloudBusy)showOnboarding(true);};
+$("editLanguages").onclick = () => {if(!cloudBusy&&!pushBusy)showOnboarding(true);};
 $("onboardCancel").onclick = () => showStudy();
 $("onboardForm").onsubmit = async e=>{
   e.preventDefault(); if(!account || savingLanguages) return;
